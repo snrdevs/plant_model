@@ -8,3 +8,10 @@ veri/ham/20260326_genisbant_BB.txt
 slprj/
 codegen/
 desktop.ini
+# LaTeX ara dosyaları
+kitap/*.aux
+kitap/*.log
+kitap/*.out
+kitap/*.toc
+kitap/*.xdv
+kitap/*.synctex.gz

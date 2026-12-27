@@ -1,0 +1,28 @@
+\chapter*{Önsöz}\addcontentsline{toc}{chapter}{Önsöz}\markboth{Önsöz}{}
+Bu kitap tek bir soruyu yanıtlar: \emph{elimizde bir hidrolik silindir, bir servovalf ve test kayıtları var; bunlardan, bilgisayarda gerçeği gibi davranan bir modele nasıl gidilir?}
+
+Depodaki betikler bu işi yapar. Kitap ise neden öyle yaptıklarını anlatır. Her denklemin nereden geldiğini, her sayının hangi ölçümden çıktığını ve sonuca nereye kadar güvenebileceğinizi burada bulacaksınız.
+
+\section*{Kimin için?}
+Temel mekaniği (kuvvet = kütle $\times$ ivme), türevi ve biraz MATLAB'i bilen biri için yazıldı. Hidrolik, sistem tanımlama ya da en iyileme bilgisi gerekmez; gereken kadarı 2.\ ve 3.\ bölümde anlatılır.
+
+\section*{Nasıl okunur?}
+\begin{itemize}[leftmargin=*]
+\item \textbf{İlk okuma:} 1--5.\ bölümleri sırayla okuyun. Sonra MATLAB'i açın; 7--10.\ bölümleri, anlatılan betiği yan yana koşarak okuyun.
+\item \textbf{Yalnız modeli kullanacaksanız:} 1.\ ve 12.\ bölüm, ardından 13.\ bölümdeki sınırlar yeter.
+\item \textbf{Başka bir silindire uygulayacaksanız:} 14.\ bölüm.
+\end{itemize}
+Bölüm sonlarındaki soruların yanıtları Ek~C'dedir.
+
+\section*{Kutular}
+\begin{nerede}Anlatılan şeyin hangi dosyada olduğunu gösterir. Yollar deponun ana klasörüne göredir.\end{nerede}
+\begin{dene}Bir ayarı değiştirip sonucu görmeniz için küçük deneyler.\end{dene}
+\begin{dikkat}Kolay yapılan ve geç fark edilen hatalar.\end{dikkat}
+
+\section*{İki sonuç kümesi}\label{sec:ikikume}
+Kitapta iki parametre kümesi geçer:
+\begin{description}[leftmargin=0pt]
+\item[Referans:] makalede ve tezde kullanılan, dondurulmuş değerler (\kod{sonuclar/referans}). Aksi yazılmadıkça geçerleme sonuçları bununla verilir.
+\item[Zincirin sonucu:] depodaki betikler sıfırdan koşulunca çıkan değerler (\kod{sonuclar/plant.mat}).
+\end{description}
+İkisi birbirine çok yakındır ama aynı değildir. Farkın nedeni \ref{sec:ikicozum}.\ kesimde açıklanır.

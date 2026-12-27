@@ -1,0 +1,113 @@
+\chapter{Parametreler}
+Zincirin sonucu ve referans yan yana. Aralık: kayıtlar birer birer çıkarıldığında bulunan en küçük ve en büyük değer (zincirin sonucu çevresinde).
+{\small
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{37mm}lccc@{}}\toprule
+Ad & Anlam & Birim & Referans & Zincir & Aralık\\\midrule\endhead
+\kod{K} & debi kazancı ($\times10^{-6}$) & $\mathrm{m^3/(s\,A\,\sqrt{Pa})}$ & 3,311 & 3,311 & 3,29--3,34\\
+\kod{x0S} & besleme kenarı açıklığı & mA & 0,304 & 0,305 & 0,293--0,312\\
+\kod{x0R} & dönüş kenarı açıklığı & mA & 0,463 & 0,464 & 0,447--0,476\\
+\kod{k} & kaçağın azalma katsayısı & -- & 0,400 & 0,366 & 0,32--0,52\\
+\kod{g0} & sıfırdaki bağıl kazanç & -- & 0,734 & 0,798 & 0,74--0,81\\
+\kod{ic} & sıfır bölgesinin genişliği & mA & 2,30 & 2,91 & 2,42--2,98\\
+\kod{n} & geçişin üssü & -- & 1,09 & 1,29 & 0,99--1,35\\
+\kod{a1} & negatif büyük açıklık sapması & mA & 0,534 & 0,542 & 0,51--0,64\\
+\kod{i1} & \quad akımı & mA & 5,60 & 5,56 & 5,40--5,77\\
+\kod{w1} & \quad geçiş genişliği & mA & 0,448 & 0,389 & 0,32--0,44\\
+\kod{a2} & pozitif büyük açıklık sapması & mA & 0,681 & 0,699 & 0,51--0,84\\
+\kod{i2} & \quad akımı & mA & 9,55 & 9,81 & 9,16--10,96\\
+\kod{w2} & \quad geçiş genişliği & mA & 1,99 & 2,00 & 1,79--2,19\\
+\kod{wv} & valf frekansı & rad/s & 1537 & 1591 & 1537--1605\\
+\kod{zv} & valf sönüm oranı & -- & 1 & 1 & kabul\\
+\kod{Td} & ölü zaman & ms & 1,07 & 1,11 & 1,05--1,13\\
+\kod{Vd} & ölü hacim & $\mathrm{cm^3}$ & 49,6 & 48,7 & 47,6--49,6\\
+\kod{CT} & sızıntı ($\times10^{-13}$) & $\mathrm{m^3/(s\,Pa)}$ & 1,75 & 2,72 & 1,40--3,36\\\midrule
+\kod{M} & etkin kütle & kg & 4,62 & 4,62 & 4,60--4,65\\
+\kod{Fc+}, \kod{Fc-} & Coulomb sürtünmesi & N & 16,2; 24,7 & 16,3; 25,0 & 15,5--16,5; 22,5--26,0\\
+\kod{Fs+}, \kod{Fs-} & statik düzey & N & 35,4; 41,1 & 33,5; 40,3 & 28,3--49,5; 34,9--54,1\\
+\kod{vs+}, \kod{vs-} & Stribeck hızı & mm/s & 19,4; 36,0 & 20,1; 34,4 & 12,0--25,2; 21,4--69,6\\
+\kod{b+}, \kod{b-} & viskoz sürtünme & N s/m & 27,5; 30,4 & 27,4; 29,9 & 25,7--29,0; 27,4--33,0\\
+\kod{delta} & Stribeck üssü & -- & 1,62 & 1,84 & 0,88--2,00\\
+\kod{k0} & ön kayma katılığı ($\times10^6$) & N/m & 1,47 & 1,48 & 1,06--2,34\\
+\kod{tup} & filmin oluşma süresi & ms & 0,51 & 3,32 & 0,38--6,46\\
+\kod{tdn} & filmin boşalma süresi & ms & 50,4 & 17,2 & 15,0--75,6\\\bottomrule
+\end{longtable}}
+Sabit alınanlar: $\Ac=\SI{2.0106e-4}{m^2}$, strok \SI{190.16}{mm}, $\BE=\SI{1.6}{GPa}$ (kabul), \%1 komut $=\SI{0.25}{mA}$.
+
+\chapter{Dosya haritası}
+{\small\begin{longtable}{@{}p{71mm}p{66mm}c@{}}\toprule
+Dosya & İşi & Bölüm\\\midrule\endhead
+\kod{veri/v0_ham_veriyi_cevir.m} & ham kayıt $\to$ SI birimi & 7\\
+\kod{1_valf/v1_statik_test.m} & $K$, $x_0$, $k$ (tezgâh testi) & 8\\
+\kod{1_valf/v2_debi_haritasi.m} & debi eğrisinin sapması & 8\\
+\kod{2_surtunme/surtunme_verisi.m} & 27 kaydı sürtünme hesabına hazırlar & 9\\
+\kod{2_surtunme/s1_ilk_degerler.m} & kütle ve sürtünme, basit hesap & 9\\
+\kod{2_surtunme/s2_tanimlama.m} & dört yasa, arama, seçim & 9\\
+\kod{2_surtunme/s3_belirsizlik.m} & kayıt çıkarma & 9\\
+\kod{3_plant/p1_baslangic.m} & başlangıç vektörü, ölü hacim & 10\\
+\kod{3_plant/p2_kapali_cevrim_tanimlama.m} & 17 parametrenin aranması & 10\\
+\kod{3_plant/p3_belirsizlik.m} & kayıt çıkarma, ilişkiler & 10\\
+\kod{3_plant/arama_ayari.m} & aranan parametreler, sınırlar & 10\\
+\kod{4_nihai/n1_kontrolcu_tanimlama.m} & PI kazançları, hız süzgeci & 7\\
+\kod{4_nihai/n2_cozum_dogrulama.m} & MATLAB--Simulink, adım yarılama & 11\\
+\kod{4_nihai/n3_test_uyumu.m} & 27 testle geçerleme & 11\\
+\kod{4_nihai/n4_parca_cikarma.m} & parçaların katkısı & 11\\
+\kod{4_nihai/n5}, \kod{n6} & Simulink'te koşma ve karşılaştırma & 12\\
+\kod{ortak/eksen_sim.m} & \textbf{modelin kendisi} & 4, 6\\
+\kod{ortak/surtunme_adim.m} & sürtünme yasaları & 5, 6\\
+\kod{ortak/gauss_newton.m} & arama yöntemi & 3\\
+\kod{ortak/artik_hesapla.m} & maliyet, ölçekler & 10\\
+\kod{ortak/kayit_al.m} & kayıt yükleme, sıfır kayması & 7\\
+\kod{ortak/eksen_kos.m} & bir testi benzetir, farkı bulur & 6, 12\\
+\kod{ortak/par_adlari.m}, \kod{par_no.m} & parametre sözlüğü & Ek A\\
+\kod{ortak/derle.m} & C'ye derleme & 6\\\bottomrule
+\end{longtable}}
+
+\chapter{Soruların yanıtları}
+\textbf{Bölüm 1.} (1) Geri besleme hatayı sürekli düzeltir; yanlış model yalnız farklı bir komut üretir. (2) $\Ac\PL=M\dot v+F_f+F_{\text{yük}}$ olurdu; bilinmeyen yük, sürtünme sanılırdı.
+
+\textbf{Bölüm 2.} (1) $Q=\Ac v=2{,}01\cdot10^{-4}\times0{,}2=\SI{4.0e-5}{m^3/s}\approx\SI{2.4}{L/dk}$. (2) İvme yaklaşık \SI{4}{ms} geç kalırdı; $\Ac\PL-M\dot v$ farkı zamanlama hatasıyla dolar, sürtünme görünmez olurdu.
+
+\textbf{Bölüm 3.} (1) $0{,}5\to0{,}6756\to0{,}6929$. (2) Hepsi aynı sayıyla çarpılırsa değişmez. Yarısı çarpılırsa o yarının önemi artar ve sonuç, model kusursuz değilse, değişir. Ağırlık seçimi budur.
+
+\textbf{Bölüm 4.} (1) $V_0=19{,}1+15{,}3=\SI{34.4}{cm^3}$; \eqref{eq:fh} ile yaklaşık \SI{143}{Hz}. (2) Doymuş büyük basamakta ya da açık çevrimde: hız doğrudan $K$ ile orantılıdır. Yavaş testte PI hatayı kapatır.
+
+\textbf{Bölüm 5.} (1) Üstel sönümde $5\tau$ sonunda \%1'in altı kalır: $5\times50=\SI{250}{ms}$. (2) Geçişler yarı uzunlukta yolda tamamlanır; döngünün köşeleri keskinleşir, yükseklik değişmez.
+
+\textbf{Bölüm 6.} $h<2\times16/(1{,}47\cdot10^6\times1)\approx\SI{22}{\micro\second}$. Kullandığımız \SI{100}{\micro\second} adım bu yöntemle patlardı.
+
+\textbf{Bölüm 7.} $5400\times0{,}040=\%216$; \%100'de doyar. Hata $100/5400=\SI{18.5}{mm}$'nin altına inince doymadan çıkar.
+
+\textbf{Bölüm 8.} $P_S=\SI{205.5}{bar}$ ile $k=\tfrac12\sqrt{385{,}5/25{,}5}-1\approx0{,}95$. \SI{13}{bar}'lık okuma farkı $k$'yi yarıya indirir.
+
+\textbf{Bölüm 9.} (1) Yük varsa \eqref{eq:ff}'nin sağına ölçülmeyen bir kuvvet girer. (2) Viskoz katsayıların ($b_+$, $b_-$).
+
+\textbf{Bölüm 10.} (1) $T_d\approx2{,}37-2/2{,}0=\SI{1.4}{ms}$. (2) Kaçak açıklıkları $x_{0S}$, $x_{0R}$ (ve onlarla karışan $k$): ortalama basıncı belirleyen onlardır.
+
+\textbf{Bölüm 11.} Hayır. Öbür parametreler o terim varken aranmıştır ve büyük basamak terimin çalıştığı bölgeyi hemen hiç kullanmaz. Aynı terim çıkınca sinüs ve üçgenlerde fark üç katına çıkar. Karar tek teste değil, bütün testlere bakılarak verilir.
+
+\chapter{Küçük sözlük}
+\begin{description}[leftmargin=0pt,itemsep=1pt]
+\item[Artık] Model ile ölçümün farkı.
+\item[Ayrılmış test] Aramada kullanılmayan, yalnız sonunda karşılaştırılan kayıt.
+\item[Doyma] Komutun izin verilen en büyük değerde ($\pm\%100$) takılması.
+\item[Hacim modülü] Yağın sıkışmaya direnci; büyükse yağ serttir.
+\item[Maliyet ($J$)] Aramanın küçülttüğü sayı; ölçekli artıkların kareleri toplamı.
+\item[Makara, sürgü] Servovalfin içinde kayıp geçitleri açan parça.
+\item[Mex] MATLAB'den çağrılan derlenmiş C kodu.
+\item[Ortanca] Sıralı değerlerin ortasındaki; medyan.
+\item[Ölü hacim] Pistonun süpürmediği, ama sıkışan yağın hacmi.
+\item[Ölü zaman] Komuttan sonra hiçbir tepkinin görülmediği süre.
+\item[Plant] Denetlenen sistem; burada valf ve silindir.
+\item[Yük basıncı] İki odanın basınç farkı, $\PL=P_1-P_2$.
+\end{description}
+
+\begin{thebibliography}{9}\small
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\detokenize{#1}}}
+\bibitem{eryA} B. Eryilmaz, B. H. Wilson, ``Combining leakage and orifice flows in a hydraulic servovalve model,'' \emph{J. Dyn. Syst. Meas. Control}, 122(3), 576--579, 2000. \doi{10.1115/1.1286335}
+\bibitem{canudas} C. Canudas de Wit, H. Olsson, K. J. Åström, P. Lischinsky, ``A new model for control of systems with friction,'' \emph{IEEE Trans. Autom. Control}, 40(3), 419--425, 1995. \doi{10.1109/9.376053}
+\bibitem{yanada} H. Yanada, Y. Sekikawa, ``Modeling of dynamic behaviors of friction,'' \emph{Mechatronics}, 18(7), 330--339, 2008. \doi{10.1016/j.mechatronics.2008.02.002}
+\bibitem{dupont} P. Dupont, V. Hayward, B. Armstrong, F. Altpeter, ``Single state elastoplastic friction models,'' \emph{IEEE Trans. Autom. Control}, 47(5), 787--792, 2002. \doi{10.1109/TAC.2002.1000274}
+\bibitem{ljung} L. Ljung, \emph{System Identification: Theory for the User}, 2. baskı, Prentice Hall, 1999.
+\bibitem{sargent} R. G. Sargent, ``Verification and validation of simulation models,'' \emph{Journal of Simulation}, 7(1), 12--24, 2013. \doi{10.1057/jos.2012.20}
+\bibitem{merritt} H. E. Merritt, \emph{Hydraulic Control Systems}, John Wiley \& Sons, 1967. (Hidroliğin temeli için.)
+\end{thebibliography}

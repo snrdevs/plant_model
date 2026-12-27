@@ -1,0 +1,194 @@
+\chapter{Modele güvenebilir miyiz?}
+İki ayrı soru vardır ve sık karıştırılır~\cite{sargent}:
+\begin{description}[leftmargin=0pt]
+\item[Doğrulama (verification):] Denklemleri \emph{doğru çözüyor muyuz}? Deneyle ilgisi yoktur.
+\item[Geçerleme (validation):] \emph{Doğru denklemleri mi} çözüyoruz? Deneyle karşılaştırılır.
+\end{description}
+
+\section{Doğrulama: \texttt{n2}}
+Aynı model iki ayrı ortamda çözülür (MATLAB kodu ve Simulink) ve zaman adımı yarıya indirilir.
+\begin{center}\small\begin{tabular}{lcc}\toprule
+En büyük RMS fark & Sürekli testler & Basamaklar\\\midrule
+MATLAB -- Simulink & \SI{5.1}{\micro\metre}; \SI{0.13}{bar} & \SI{62}{\micro\metre}; \SI{0.40}{bar}\\
+Adım 0,1 ms -- 0,05 ms & \SI{2.3}{\micro\metre}; \SI{0.01}{bar} & \SI{27}{\micro\metre}; \SI{0.11}{bar}\\\bottomrule
+\end{tabular}\end{center}
+{\small(Kayıtların ilk \SI{10}{s}'si. En büyük \SI{0.13}{bar} frekans taramasındadır; öbür sürekli testlerde en çok \SI{0.03}{bar}'dır.)}
+
+Yavaş testlerde sayısal hata, model--ölçüm farkının yanında küçüktür. Büyük basamaklarda \SI{62}{\micro\metre} küçümsenemez; o testlerin konum farkı yorumlanırken hesaba katılmalıdır.
+
+\textbf{Bu sınama işe yaradı mı?} Evet. Eski Simulink modelinden kalan bir blok ivmeyi \SI{250}{m/s^2} ile sınırlıyordu. Sinüsler bunu hiç göstermedi; büyük basamakta \SI{0.44}{mm}'lik fark hatayı ele verdi.
+
+\section{Geçerleme: \texttt{n3}}
+Benzetim ölçümden yalnız dört şey alır: referans, besleme/dönüş basıncı, ilk durum ve sıfır kayması. Gerisini kendisi hesaplar.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{test_uyumu_referans.png}
+\caption{Aramada kullanılmayan dört test. Üstten alta: konum, konum farkı, hız, yük basıncı.}\label{fig:uyum}\end{figure}
+\begin{table}[H]\centering\small
+\caption{Test gruplarında RMS farkların ortancası: konum [\si{\micro\metre}] / hız [mm/s] / yük basıncı [bar].}
+\begin{tabular}{lcc}\toprule
+Grup & Referans & Zincirin sonucu\\\midrule
+Sinüs, üçgen (eğitim) & 17 / 0,71 / 0,23 & 20 / 0,75 / 0,24\\
+\textbf{Sinüs, üçgen (ayrılmış)} & \textbf{38 / 1,00 / 0,22} & 35 / 1,06 / 0,21\\
+40 mm basamak (eğitim) & 47 / 5,98 / 1,20 & 46 / 6,23 / 1,20\\
+80--160 mm basamak (ayrılmış) & 84 / 5,83 / 1,25 & 82 / 6,01 / 1,21\\
+10 mm basamak, PI (ayrılmış) & 23 / 6,33 / 0,85 & 25 / 7,30 / 0,94\\\bottomrule
+\end{tabular}\end{table}
+
+\textbf{Bu sayılar iyi mi?} Tek başına ``\SI{38}{\micro\metre}'' bir şey söylemez. Üç ölçüyle kıyaslayın:
+\begin{itemize}[leftmargin=*]
+\item \emph{Hareketin kendisi:} genlik \SI{30}{mm}; fark binde birin biraz üstünde.
+\item \emph{İzleme hatası:} \SI{1}{Hz} sinüste ölçülen \SI{1.17}{mm} RMS, modelde \SI{1.15}{mm} RMS. Model, denetleyicinin yapacağı hatayı da öngörür.
+\item \emph{Düzeneğin kendini tekrarlaması:} aynı testin ardışık periyotları basınçta \SIrange{0.13}{0.16}{bar}, konumda \SIrange{2}{6}{\micro\metre} oynar. Basınçta model bu alt sınıra yakındır; konumda henüz değildir.
+\end{itemize}
+
+\section{Bir basamağı okumak}
+\begin{figure}[H]\centering\includegraphics[width=.92\textwidth]{k_basamak160.png}
+\caption{\SI{160}{mm} basamak (ayrılmış test).}\label{fig:b160}\end{figure}
+Şekil~\ref{fig:b160}, kitabın özetidir:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{0 ms:} referans atlar. Oransal komut \%860'tır; \%100'de doyar.
+\item \textbf{İlk birkaç ms:} hiçbir şey olmaz. Ölü zaman ve sürgü.
+\item \textbf{Yaklaşık 5 ms:} yük basıncı \SI{114}{bar} olur ($\approx\SI{2300}{N}$). Kütle hızlanır.
+\item \textbf{5--40 ms:} yağ yaylanır; hız ve basınç birlikte salınır. $M$, $V_d$ ve $C_T$'nin izi buradadır.
+\item \textbf{40--113 ms:} sabit hız, \SI{1.3}{m/s}. Basınç yalnız sürtünmeyi yener: $53/20\approx\SI{2.6}{bar}$. $K$ ve $a_2$'nin izi buradadır.
+\item \textbf{113 ms:} hata $100/5400=\SI{18.5}{mm}$'nin altına iner, komut doymadan çıkar, piston yavaşlar.
+\end{enumerate}
+Modelin sabit hızı \%1'e kadar düşüktür. Yol boyunca birikip durmadan önce \SI{0.8}{mm}'ye varır: küçük bir kazanç hatası uzun strokta büyür.
+
+\section{Her parça gerekli mi? \texttt{n4}}
+Parçalar birer birer çıkarılır, öbürleri aynı bırakılır.
+\begin{table}[H]\centering\small
+\caption{Bir parça çıkınca RMS farklar (konum [\si{\micro\metre}] / hız [mm/s] / basınç [bar]).}\label{tab:parca}
+\begin{tabular}{lccc}\toprule
+Model & Sinüs ve üçgen & 80--160 mm basamak & 10 mm basamak\\\midrule
+Tam model & 21 / 0,89 / 0,22 & 84 / 5,8 / 1,25 & 23 / 6,3 / 0,85\\
+Büyük açıklık terimi yok & 20 / 0,88 / 0,22 & \textbf{327} / 15,7 / 1,53 & 39 / 8,5 / 0,97\\
+Sıfır civarı terimi yok & \textbf{73} / 2,11 / 0,29 & 72 / 5,8 / 1,18 & 24 / 6,6 / 0,86\\
+Valf gecikmesi yok & 76 / 23,9 / 4,95 & 589 / 52 / 6,7 & \textbf{1275 / 554 / 114}\\
+Ölü hacim \SI{15.3}{cm^3} & 22 / 0,95 / 0,23 & 92 / 17,5 / 3,86 & 66 / 26,6 / \textbf{5,29}\\
+Statik sürtünme & 29 / \textbf{4,22 / 0,74} & 83 / 5,8 / 1,44 & 23 / 6,1 / 0,84\\\bottomrule
+\end{tabular}\end{table}
+Çizelgeyi sütun sütun okuyun; asıl ders oradadır.
+\begin{itemize}[leftmargin=*]
+\item \textbf{Sinüsler ölü hacmi göremez.} Yanlış hacim onlarda farkı 21'den yalnız \SI{22}{\micro\metre}'ye çıkarır; \SI{10}{mm} basamakta basınç farkı altı katına çıkar.
+\item \textbf{Basamaklar sürtünme yasasını göremez.} Statik sürtünme basamakta kusursuz görünür; sinüslerde hız farkı neredeyse beş katına çıkar.
+\item \textbf{Valf gecikmesi olmazsa} \SI{10}{mm} basamakta model kararsızlaşır.
+\end{itemize}
+Yalnız bir tür testle ``geçerlenmiş'' bir model, öbür türün göstereceği hatayı fark edilmeden taşır.
+\begin{dikkat}Bu çizelge parçaların önemini biraz abartır: bir parça çıkarıldığında kalan parametreler yeniden aranmamıştır; aransaydı eksiğin bir bölümünü kapatabilirlerdi.\end{dikkat}
+\begin{ozet}
+\item Doğrulama hesabı, geçerleme fiziği sınar. İkisi de gerekir.
+\item Bir sapma sayısı, neyle kıyaslandığı söylenmeden anlamsızdır.
+\item Farklı test türleri farklı hataları gösterir.
+\end{ozet}
+\textbf{Sorular.} (1) Çizelge~\ref{tab:parca}'da sıfır civarı terimi çıkınca büyük basamak biraz \emph{iyileşiyor}. Bu, terimin gereksiz olduğunu gösterir mi?
+
+%=====================================================================
+\chapter{Modeli kullanmak}
+\section{Beş dakikada ilk benzetim (MATLAB)}
+Deponun ana klasörünü MATLAB'de açın ve şunları yazın:
+\begin{kodb}
+baslat;
+p = nihai_parametreler('referans');       % 34 parametre
+D = kayit_al('sinus_1Hz');                % ölçüm
+R = eksen_kos(D, p);                      % benzetim
+fprintf('%.0f um, %.2f mm/s, %.2f bar\n', R.ex, R.ev, R.ep)
+plot(D.t, D.F, D.t, R.F); xlim([2 4]); legend('ölçüm','model')
+\end{kodb}
+\begin{dene}Bir parametreyi değiştirin ve aynı grafiği çizin:
+\begin{kodb}
+q = p;  q(par_no('Vd')) = 1.5e-5;         % ölü hacim 15 cm^3
+D = kayit_al('basamak_PI_10mm');
+R1 = eksen_kos(D, p);  R2 = eksen_kos(D, q);
+plot(D.t, D.F, 'k', D.t, R1.F, 'b', D.t, R2.F, 'r'); xlim([.31 .40])
+\end{kodb}
+\end{dene}
+
+\section{Simulink'te koşmak}
+\begin{enumerate}[leftmargin=*]
+\item \kod{4_nihai/n5_simulink_hazirla.m} içindeki SEÇİMLER bölümünü düzenleyin, F5.
+\item Açılan \kod{plantModel_nihai} modelinde \textbf{Run}.
+\item \kod{4_nihai/n6_simulink_karsilastir.m}, F5.
+\end{enumerate}
+\begin{center}\small\begin{tabularx}{\textwidth}{lY}\toprule
+Seçim & Ne yapar?\\\midrule
+\kod{test} & Hangi kayıt koşulacak\\
+\kod{kaynak} & \kod{'referans'} ya da \kod{'yeni'} (sizin \kod{p2} sonucunuz)\\
+\kod{Kp_elle}, \kod{Ki_elle} & Başka kazanç denemek için; boşsa testteki değer\\
+\kod{r_elle} & Kendi referansınız: \kod{@(t) 0.010*(1-cos(2*pi*t))}\\
+\kod{F_elle} & Sabit dış kuvvet [N]; $+$ değer $+x$ hareketine karşı koyar\\\bottomrule
+\end{tabularx}\end{center}
+\begin{dikkat}Üç adım arasında başka betik çalıştırmayın. Model \kod{K}, \kod{k} gibi değişkenleri MATLAB çalışma alanından okur; başka bir betik bunları değiştirebilir.\end{dikkat}
+Kendi referansınızla ya da kazancınızla ölçümle karşılaştırma yapılamaz; o koşunun deneyi yoktur. Model orada \emph{öngörü} yapar.
+
+\section{Bütün zinciri baştan koşmak}
+\begin{kodb}
+hepsini_calistir          % 1-4. aşamalar, 12 çekirdekte yaklaşık 5 dakika
+hepsini_calistir(3)       % yalnız 3. aşama
+\end{kodb}
+\kod{sonuclar/} klasörünün üzerine yazar; \kod{sonuclar/referans} değişmez. Belirsizlik betikleri \kod{s3} ve \kod{p3} uzun sürdüğünden bu komuta dahil değildir; ayrıca koşun. Kitaptaki öğretici şekilleri \kod{kitap/k1_sekiller.m} üretir.
+
+%=====================================================================
+\chapter{Modelin sınırları}
+Bir modelin nerede \emph{çalışmadığını} bilmek, nerede çalıştığını bilmek kadar önemlidir.
+
+\textbf{Küçük hareketten sonra fazla salınır.} Yön değişiminden sonra model gerçekten uzun titreşir (Şekil~\ref{fig:salinim}b). Sıfır civarında gerçek eksende, modelde olmayan bir sönüm vardır.
+
+\textbf{Yük altında sınanmadı.} Bütün testler yüksüzdür. Yük basıncı büyüdüğünde valf debisi ve sızıntı başka bir bölgede çalışır. \kod{F_elle} ile yük denemek bir öngörüdür, doğrulanmış sonuç değildir.
+
+\textbf{Dar sıcaklık aralığı.} Sıcaklığın kaydedildiği testlerde yağ 29--\SI{32}{\celsius}'dir. Soğuk yağda viskoz sürtünme ve kaçak değişir.
+
+\textbf{Uzun beklemeden sonraki kalkış} ve \textbf{strok sonu dayaması} modelde yoktur. Ayrıca bir \SI{60}{mm/s} üçgende, $x\approx\SI{87}{mm}$'den geçerken hız her seferinde \SI{4}{mm/s} düşer; nedeni bilinmiyor.
+
+\section{Dürüstlük notları}
+Ayrılmış testler hiçbir aramaya girmedi. Ama bazı \emph{kararlarda} görüldüler:
+\begin{itemize}[leftmargin=*]
+\item Basamak ağırlığı, \SI{10}{mm} basamağın ilk modeldeki kötü sonucu görüldükten sonra artırıldı. Bu test artık tam bağımsız bir kanıt değildir. 80 ve \SI{160}{mm} basamaklarda da hız ve basınç farkının küçülmesi kararı destekler.
+\item Büyük açıklık sapmasına, ayrılmış \SI{2}{Hz} sinüsteki fark dikkat çekti.
+\item Sıfır kayması her testin kendisinden okunur.
+\end{itemize}
+Bunları yazmak modeli zayıflatmaz; okuyanın sonuca ne kadar ağırlık vereceğini bilmesini sağlar.
+
+\section{Sıradaki iki deney}
+Sıfır çevresinde küçük genlikle rezonansı uyarmak, eksik sönümün kaynağını gösterir. Mile bilinen bir yük bağlamak, modelin asıl kullanılacağı koşulda geçerli olup olmadığını gösterir.
+
+%=====================================================================
+\chapter{Kendi işinize uyarlamak}
+\section{Yeni bir test eklemek}
+\begin{enumerate}[leftmargin=*]
+\item Ham dosyayı \kod{veri/ham} içine koyun.
+\item \kod{veri/v0_ham_veriyi_cevir.m} içindeki \kod{testler} listesine bir satır ekleyin: ad, dosya, $K_p$, $K_i$. Kazançları bilmiyorsanız geçici değer yazın.
+\item \kod{v0}'ı, sonra \kod{n1}'i koşun. \kod{n1} gerçek kazançları gösterir; listeyi düzeltip \kod{v0}'ı yineleyin.
+\item \kod{ortak/test_listesi.m} listesine \textbf{sona} ekleyin. Betikler öbür testlere sıra numarasıyla başvurur; araya eklemek onları kaydırır.
+\item Önce \emph{ayrılmış} test olarak kullanın. Var olan model onu iyi veriyorsa aramaya katmanıza gerek yoktur.
+\end{enumerate}
+
+\section{Modele yeni bir parametre eklemek}
+\begin{enumerate}[leftmargin=*]
+\item Artığa bakın: eksik olan gerçekten bir düzen mi (8.\ bölüm)?
+\item \kod{eksen_sim.m}'de terimi yazın. \kod{p(29)} boş yerdir; adını \kod{par_adlari.m}'de değiştirin, \emph{satırın yerini değiştirmeyin}.
+\item Terimin sıfır değerinde eski modele dönmesini sağlayın. Böylece etkisini kapatıp karşılaştırabilirsiniz.
+\item \kod{ortak/derle.m}'yi koşun; parametre 0 iken sonucun eskisiyle aynı olduğunu denetleyin.
+\item \kod{3_plant/arama_ayari.m}'ye ölçek ve sınırlarıyla ekleyin, \kod{p2}'yi yineleyin.
+\item Maliyet belirgin düştü mü? \emph{Ayrılmış} testler de iyileşti mi? İkisi birden olmuyorsa terimi çıkarın. (Makara hız sınırı böyle denendi, iyileştirmedi, bırakıldı.)
+\item Simulink modelinde de aynı değişikliği yapın ve \kod{n2} ile karşılaştırın.
+\end{enumerate}
+
+\section{Başka bir silindir ve valf}
+Değişmesi gerekenler: alan \kod{A} ve strok (birkaç dosyada sabit olarak yazılıdır; \kod{2.0106e-4} ve \kod{0.09508} diye aratın), \kod{simulink_degiskenleri.m}'deki çaplar, komut--akım katsayısı ve bütün kayıtlar. Büyük açıklık terimleri ($a_1\dots w_2$) bu valfe özgüdür; \kod{v2} grafiğine bakmadan taşımayın. Mile yük bağlıysa \eqref{eq:ff}'ye yük kuvvetini de katmanız, yani onu ölçmeniz gerekir.
+
+En az şu testleri planlayın: üç-dört hızda üçgen, iki-üç frekansta sinüs, en az bir yüksek hız kaydı, her iki yönde basamak ve \emph{baştan ayrılmış}, bambaşka karakterde bir hareket.
+
+\section{Sorun giderme}
+\begin{center}\small\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{.36\textwidth}Y}\toprule
+Belirti & Olası neden\\\midrule
+Kodu değiştirdim, sonuç değişmedi & \kod{derle.m} koşulmadı; eski \kod{mex} kullanılıyor\\
+Betik kendi klasörünü bulamıyor & Bölüm bölüm (Ctrl+Enter) koşuldu; F5 kullanın\\
+Model konumu sürekli bir yana kayık & Sıfır kayması yanlış ya da kayıtta yeterli hareket yok\\
+Hızda birkaç ms sabit kayma & Hızlardan biri süzülmemiş\\
+Basamak sonrası salınımın frekansı yanlış & $V_d$ ya da $M$\\
+Salınım çok çabuk sönüyor & $C_T$ büyük; basamak ağırlığı düşük olabilir\\
+Tam açıklıkta hız düşük & $K$, $a_1$, $a_2$ ya da besleme basıncı\\
+Yön değişiminde kuvvet erken dönüyor & Statik sürtünme kullanılıyor ya da $k_0$ çok büyük\\
+\kod{p2} yüksek maliyette kalıyor & Yerel çukur; başlangıç ekleyin (\kod{valfBaslangici})\\
+\kod{n6}: ``Benzetim erken durdurulmuş'' & Run bitmeden \kod{n6} çalıştırıldı\\\bottomrule
+\end{tabularx}\end{center}

@@ -1,0 +1,184 @@
+\chapter{Büyük resim}
+\section{Neden model?}
+Bir denetleyiciyi doğrudan makinede ayarlamak yavaş ve risklidir. Model varsa önce bilgisayarda denenir. Ama bunun bir koşulu vardır: model, makinenin önemli davranışlarını göstermelidir.
+
+Hidrolik eksende bu koşul göründüğünden zordur. Konum denetleyicisi iyi çalışıyorsa, \emph{kötü} bir model bile konumu iyi izler; çünkü modelin hatasını geri besleme kapatır. Bu yüzden bu çalışmada model üç şeyle birden sınanır:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{konum} (piston nerede?),
+\item \textbf{hız} (nasıl hareket ediyor?),
+\item \textbf{yük basıncı} (iki odanın basınç farkı; yani pistonu iten kuvvet).
+\end{enumerate}
+Konum doğru, basınç yanlışsa model \emph{doğru sonuca yanlış nedenle} varıyordur. Denetleyici değiştiği anda yanılır.
+
+\section{Üç kelime: yapı, parametre, durum}
+\textbf{Yapı} denklemlerin biçimidir: ``sürtünme hıza bağlıdır'' gibi. \textbf{Parametre} denklemdeki sabit sayıdır: kütle, valf kazancı, ölü hacim. \textbf{Durum} zamanla değişen ve sistemin o anki halini anlatan büyüklüktür: konum, hız, basınçlar.
+
+Yapıyı fizikten ve gözlemden kurarız. Parametreleri ölçümden buluruz. Buna \emph{sistem tanımlama} denir. Fizikten gelen denklemlerin ölçümden bulunan sayılarla doldurulmasına da ``gri kutu'' yaklaşımı denir.
+
+\section{Zincir}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>={Latex[length=2mm]},k/.style={draw=ana,fill=ana!5,align=center,text width=34mm,minimum height=13mm,inner sep=3pt},node distance=8mm and 9mm]
+\node[k](v0){\textbf{0. Veri}\\ham dosya $\to$ SI};
+\node[k,below left=of v0](v){\textbf{1. Valf}\\tezgâh testi, debi haritası};
+\node[k,below right=of v0](s){\textbf{2. Sürtünme}\\kuvvet dengesi; kütle};
+\node[k,below right=of v](p){\textbf{3. Plant}\\kapalı çevrim araması};
+\node[k,below=of p](n){\textbf{4. Nihai}\\doğrulama, geçerleme, Simulink};
+\node[k,left=of n,text width=30mm](c){\textbf{Kontrolcü}\\kayıttan PI};
+\draw[->](v0)-|(v);\draw[->](v0)-|(s);\draw[->](v)|-node[above,pos=.75]{başlangıç}(p);\draw[->](s)|-node[above,pos=.75]{sabit}(p);\draw[->](p)--(n);\draw[->](c)--(n);
+\end{tikzpicture}
+\caption{İşin sırası. ``Başlangıç'': aramanın ilk tahmini. ``Sabit'': bir daha değişmez.}\label{fig:zincir}\end{figure}
+
+Sıra rastgele değildir. İki ilkeye dayanır:
+
+\textbf{Tek başına bulunabilen, tek başına bulunur.} Mile yük bağlı olmadığından sürtünme ve kütle, basınç ile konum ölçümünden valf modeline hiç gerek kalmadan hesaplanır. Bulunduktan sonra dondurulur. Hepsi birlikte aransaydı valfteki bir hata sürtünme parametrelerini bozarak gizlenebilirdi.
+
+\textbf{Sınavda sorulacak soru önceden çözülmez.} 27 karşılaştırma testinin 11'i yalnız parametre aramaya, kalanı sınamaya ayrılmıştır. Modelin değeri, aramada görmediği testlerdeki başarısıyla ölçülür. (Uzun frekans taraması ikiye bölünmüştür: yükseliş yarısı aramada, iniş yarısı sınamada kullanılır.)
+
+\section{Sonuç, tek paragrafta}
+Aramada kullanılmayan beş sinüs ve üçgen testinde model ile ölçüm arasındaki ortanca fark konumda \SI{38}{\micro\metre}, hızda \SI{1.0}{mm/s}, yük basıncında \SI{0.22}{bar}'dır. \SI{10}{mm} basamaktan sonra ortaya çıkan yaklaşık \SI{95}{Hz}'lik salınımı frekansı ve sönümüyle verir. Buna karşılık küçük hareketlerden sonra gerçekten uzun salınır ve yük altında hiç sınanmamıştır (13.\ bölüm).
+
+\begin{ozet}
+\item Konumun tutması yetmez; hız ve basınç da tutmalıdır.
+\item Önce ayrı bulunabilenler (sürtünme, kütle), sonra birlikte bulunmak zorunda olanlar (valf, yağ).
+\item Sınama verisi aramaya girmez.
+\end{ozet}
+\textbf{Sorular.} (1) Konum denetimi altında kötü bir model neden konumu yine de iyi verir? (2) Mile bilinmeyen bir yük bağlı olsaydı ``önce sürtünme'' sırası neden bozulurdu?
+
+%=====================================================================
+\chapter{Düzenek ve sinyaller}
+\section{Parçalar}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=.72\textwidth/831,y=-.72\textwidth/831,b/.style={draw,fill=white,inner sep=1.5pt,font=\footnotesize,align=center,minimum width=9mm,minimum height=5mm}]
+\node[anchor=north west,inner sep=0] at (0,0) {\includegraphics[width=.72\textwidth]{duzenek.png}};
+\node[b] at (468,38) {$P_R$};\node[b] at (584,97) {$x$};\node[b] at (185,104) {$P_S$};\node[b] at (533,189) {$Q_R$};
+\node[b] at (445,204) {$P_1$};\node[b] at (318,236) {$P_2$};\node[b,font=\scriptsize] at (785,276) {dönüş\\hattı};\node[b,font=\scriptsize] at (584,392) {kaçak\\hattı};\node[b,font=\scriptsize] at (498,435) {basınç\\hattı};
+\end{tikzpicture}
+\caption{Düzenek ve ölçülen büyüklükler.}\label{fig:duzenek}\end{figure}
+
+\textbf{Silindir} (Hänchen 320 Servobear). Piston iki odayı ayırır. Mil iki taraftan da çıkar; bu yüzden iki odanın alanı eşittir:
+\[
+\Ac=\frac{\pi}{4}\left(0{,}034^2-0{,}030^2\right)=\SI{2.0106e-4}{m^2}.
+\]
+Aklınızda şu kalsın: \textbf{1 bar basınç farkı pistonu yaklaşık 20 N ile iter.} Mil hidrostatik yatakla, yani basınçlı yağ üstünde taşınır; sürtünme bu yüzden küçüktür (onlarca newton). Strok \SI{190.16}{mm}'dir ve $x=0$ ortadır.
+
+\textbf{Servovalf} (Moog G761). Küçük bir elektrik akımını yağ debisine çevirir. İçinde kayan parçaya \emph{sürgü} (betiklerde ``makara'') denir. \%100 komut \SI{25}{mA}'dır; yani \%1 komut \SI{0.25}{mA}.
+
+\textbf{Denetleyici} (Delta RMC200). Saniyede 1000 kez konumu okur, komutu hesaplar ve bütün sinyalleri kaydeder.
+
+\section{Bir kayda bakmak}
+\begin{figure}[H]\centering\includegraphics[width=.95\textwidth]{k_kayit.png}
+\caption{\SI{1}{Hz}, \SI{30}{mm} genlikli sinüs testinin iki saniyesi.}\label{fig:kayit1}\end{figure}
+
+Şekil~\ref{fig:kayit1}'i yukarıdan aşağıya okuyun; kitabın bütün konuları burada görünür.
+\begin{itemize}[leftmargin=*]
+\item \textbf{İzleme hatası} yaklaşık $\pm\SI{1.8}{mm}$'dir. Model bu hatayı da \emph{aynı büyüklükte} vermelidir.
+\item \textbf{Hızda}, yön değişiminde (örneğin $t\approx\SI{2.31}{s}$) küçük bir titreme vardır. Sürtünme yön değiştirir, sıkışan yağ yaylanır.
+\item \textbf{Komut} simetrik değildir: $+18$ ile $-13$ arasındadır. Valfin sıfırı tam sıfırda değildir (\emph{sıfır kayması}, $u_0$).
+\item \textbf{İki odanın basıncı} birbirine çok yakındır; aralarındaki fark yalnız 1--2 bardır. Ortalamaları ise piston durduğunda belirgin biçimde düşer. Bu düşüş valfin iç kaçağı hakkında bilgi taşır (\ref{sec:kacak}.\ kesim).
+\end{itemize}
+
+\section{Yük basıncı ve hidrolik kuvvet}
+İki odanın basıncı $P_1$ (A) ve $P_2$ (B) ise yük basıncı ve kuvvet
+\[
+\PL=P_1-P_2,\qquad F=\Ac\,\PL
+\]
+olur. Yük olmadığından bu kuvvetin tamamı iki işe gider: kütleyi hızlandırmak ve sürtünmeyi yenmek.
+
+\section{Ölçülen sinyal gerçeğin aynısı değildir}\label{sec:olcum}
+Model gerçek hızı hesaplar; kayıt ise denetleyicinin \emph{hesapladığı} hızı içerir. İkisini doğrudan karşılaştırmak yanlış olur. İki etki bulunmuştur:
+
+\begin{center}\begin{tabularx}{\textwidth}{lYY}\toprule
+Kanal & Ne oluyor? & Ne yapıyoruz?\\\midrule
+Hız & Konum farkı alınıp 100 Hz'lik süzgeçten geçirilmiş; yaklaşık \SI{4.1}{ms} gecikir & Modelin hızını aynı süzgeçten geçiririz\\
+Basınç & Konumdan yaklaşık \SI{0.5}{ms} geç kaydedilir & Modelin basıncını \SI{0.5}{ms} geç okuruz\\\bottomrule
+\end{tabularx}\end{center}
+
+Yarım milisaniye önemsiz görünür; değildir. \SI{95}{Hz}'de salınan ve genliği \SI{800}{N} olan bir atalet kuvveti düşünün. \SI{0.5}{ms}'lik kayma $2\pi\cdot95\cdot0{,}0005=0{,}30$ radyan faz demektir. İki eğrinin farkı $800\times0{,}30\approx\SI{240}{N}$ genlikli olur. Aradığımız sürtünme ise 20--60 N'dur. Kayma düzeltilmezse ``sürtünme'' diye bulduğumuz şeyin çoğu zamanlama hatası olurdu.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{olcum.png}
+\caption{Ölçüm zinciri. (a) Konumun türevi, kaydedilen hız ve yeniden üretilen hız. (b) Basınç gecikmesi değiştirildiğinde kuvvet dengesinin hatası; her eğri bir basamaktır. (c) Doğru gecikmeyle kuvvet dengesi.}\end{figure}
+
+\section{Test türleri ve ne öğrettikleri}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{kayitlar.png}\caption{Kayıt örnekleri.}\end{figure}
+\begin{center}\begin{tabularx}{\textwidth}{lY}\toprule
+Test & Ne öğretir?\\\midrule
+Üçgen (sabit hız) & O hızdaki sürtünmeyi; ivme sıfıra yakın olduğu için hesap yalındır\\
+Sinüs & Hız sürekli değişirken sürtünmeyi ve valfin sıfır civarını\\
+Basamak & Kütleyi, yağın yaylanmasını, valfin tam açıklığını\\
+Frekans taraması (R0) & Valfin orta ve büyük açıklığını\\
+Açık çevrim, \%100 komut & \SI{1.3}{m/s}'ye kadar viskoz sürtünmeyi\\
+Geniş bant (BB) & Yeni bir şey öğretmez; \emph{sınar}. Bambaşka bir harekettir ve aramada kullanılmaz\\\bottomrule
+\end{tabularx}\end{center}
+Tek tür test yetmez. 11.\ bölümde göreceğiz: sinüsler, ölü hacmi üçte birine indirilmiş yanlış bir modeli bile ``doğru'' bulur.
+
+\begin{ozet}
+\item 1 bar fark $\approx$ 20 N. \%1 komut = 0,25 mA.
+\item Karşılaştırmadan önce modelin çıkışı, ölçüm zinciriyle aynı işlemden geçirilir.
+\item Her test türü modelin başka bir parçasını aydınlatır.
+\end{ozet}
+\textbf{Sorular.} (1) Piston \SI{0.2}{m/s} ile giderken odaya kaç L/dk yağ girer? (2) Kaydedilen hızın türevini alıp ivme diye kullansaydık ne olurdu?
+
+%=====================================================================
+\chapter{Gereken matematik}
+Bu bölümde üç araç var: sayısal türev ve süzgeç, doğrusal en küçük kareler, doğrusal olmayan en küçük kareler. Biliyorsanız geçin.
+
+\section{Türev ve süzgeç}
+Konum her milisaniyede ölçülür. Hız, komşu iki örneğin farkıdır:
+\[ v_n\approx\frac{x_n-x_{n-1}}{T_s},\qquad T_s=\SI{1}{ms}. \]
+Konum ölçümünün en küçük adımı \SI{0.49}{\micro\metre}'dir. Tek bir adımlık oynama hızda $0{,}49/0{,}001\approx\SI{0.5}{mm/s}$, ivmede \SI{500}{mm/s^2} sıçrama yapar. Türev gürültüyü büyütür; süzgeç bunun için gerekir.
+
+\textbf{Alçak geçiren süzgeç} yavaş değişimi geçirir, hızlı değişimi bastırır. İki kullanım biçimi vardır:
+\begin{itemize}[leftmargin=*]
+\item \kod{filter}: yalnız geçmişi kullanır. Gerçek zamanda çalışabilir ama sinyali \textbf{geciktirir}. Denetleyicinin yaptığı budur.
+\item \kod{filtfilt}: önce ileri, sonra geri süzer; gecikmeler birbirini götürür. Geleceği de bildiği için yalnız kayıt üzerinde kullanılabilir. Tanımlamada bunu kullanırız.
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=.75\textwidth]{k_suzgec.png}
+\caption{10 mm basamakta aynı hızın üç hali. Kırmızı eğri kaydedilendir ve birkaç milisaniye geç kalır.}\end{figure}
+\begin{dikkat}Bir denklemde iki sinyali çıkaracaksanız (örneğin kuvvet eksi atalet) \emph{ikisini de aynı süzgeçten} geçirin. Biri süzülüp öbürü süzülmezse aradaki fark süzgecin etkisidir, fizik değildir.\end{dikkat}
+
+\section{Doğrusal en küçük kareler}\label{sec:ekk}
+Sürtünmenin yüksek hızda $F=F_c+b\,v$ doğrusuna uyduğunu düşünelim ve üç ölçümümüz olsun: hız 1, 2, 3 için kuvvet 3, 5, 6. Üç denklem, iki bilinmeyen var; hiçbir doğru üçünden birden geçmez:
+\[
+\underbrace{\begin{bmatrix}1&1\\1&2\\1&3\end{bmatrix}}_{\Phi}\underbrace{\begin{bmatrix}F_c\\b\end{bmatrix}}_{\theta}\approx\underbrace{\begin{bmatrix}3\\5\\6\end{bmatrix}}_{y}.
+\]
+\emph{En küçük kareler}, farkların karelerinin toplamını en küçük yapan $\theta$'yı seçer. Çözüm $\theta=(\Phi^{\mathsf T}\Phi)^{-1}\Phi^{\mathsf T}y$'dir; burada $F_c=1{,}67$ ve $b=1{,}5$ çıkar. MATLAB'de tek karakterdir:
+\begin{kodb}
+katsayilar = terimler \ kuvvet;      % ters bölü: en küçük kareler çözümü
+\end{kodb}
+Model \emph{bilinmeyenlere göre} doğrusalsa bu yöntem çalışır; değişkenlere göre doğrusal olması gerekmez. Depoda dört yerde kullanılır: PI kazançları (\kod{n1}), kütle ve gecikme (\kod{s1}), sürtünme doğrusu (\kod{s1}) ve sıfır kayması (\kod{kayit_al}).
+
+\section{Doğrusal olmayan en küçük kareler}\label{sec:gn}
+Ölü zaman ya da Stribeck hızı denklemin içinde, üstel fonksiyonun üssünde yer alır. O zaman tek adımda çözüm yoktur; \emph{arama} yapılır.
+
+Küçük bir örnek: model $\hat y=e^{-\theta}$, ölçüm $y=0{,}5$. Doğru yanıt $\theta=\ln2=0{,}6931$. $\theta=1$'den başlayalım.
+\begin{enumerate}[leftmargin=*]
+\item Artık (fark): $r=e^{-1}-0{,}5=-0{,}1321$.
+\item Türev: $J=-e^{-1}=-0{,}3679$. Yani $\theta$ biraz artarsa $r$ bu oranda azalır.
+\item Eğri yerine teğet doğru konur ve $r+J\,\Delta\theta=0$ çözülür: $\Delta\theta=-r/J=-0{,}3591$. Yeni $\theta=0{,}6409$.
+\item Yinele: $0{,}6918$, sonra $0{,}6931$. Üç adımda yanıt.
+\end{enumerate}
+Buna \textbf{Gauss--Newton} denir. Çok parametrede $J$ bir matristir (her sütun, bir parametrenin bütün farklara etkisi) ve adım
+\begin{equation}
+\Delta\theta=-\left(J^{\mathsf T}J+\lambda\,\mathrm{diag}(J^{\mathsf T}J)\right)^{-1}J^{\mathsf T}r\label{eq:gn}
+\end{equation}
+olur. $\lambda$ \emph{sönümdür}. Büyükse adım küçük ve güvenlidir; küçükse adım cesurdur.
+\begin{nerede}\kod{ortak/gauss_newton.m}. Türevleri bulmak için her parametreyi biraz oynatır, benzetimi yeniden koşar. Sonra 12 ayrı $\lambda$ dener ve en iyisini alır. Parametre sınırlarına da uyar.\end{nerede}
+
+\section{Yerel çukur ve ölçek}
+Arama yokuş aşağı yürür. Vardığı yer en derin çukur olmayabilir. Buna karşı \textbf{birkaç ayrı başlangıç} denenir ve en düşük maliyetli sonuç alınır.
+
+Ayrıca parametrelerin büyüklükleri çok farklıdır: $K\approx\num{3e-6}$, $\omega_v\approx1500$. Her biri kendi tipik büyüklüğüne (\emph{ölçek}) bölünerek aranır; yoksa sayısal hesap bozulur.
+
+\section{RMS, ortanca, uyum}
+\begin{itemize}[leftmargin=*]
+\item \textbf{RMS fark}: farkların karelerinin ortalamasının karekökü. Birimi sinyalin birimidir.
+\item \textbf{Ortanca}: sıralandığında ortada kalan değer. Tek bir kötü testten etkilenmez.
+\item \textbf{Uyum}: $100\,(1-\lVert y-\hat y\rVert/\lVert y-\bar y\rVert)$. 100 kusursuz; 0, ``her yere ortalamayı yazmak kadar iyi'' demektir.
+\end{itemize}
+Uyum yanıltabilir. Konum \SI{30}{mm} oynarken \SI{0.3}{mm} hata \%99 uyum verir. Bu yüzden konumda uyumu konum için değil, \emph{izleme hatası} için hesaplarız.
+
+\begin{ozet}
+\item Bilinmeyenlere göre doğrusalsa: ters bölü. Değilse: Gauss--Newton ve birkaç başlangıç.
+\item \kod{filter} geciktirir, \kod{filtfilt} geciktirmez.
+\end{ozet}
+\textbf{Sorular.} (1) Aynı örneği $\theta=0{,}5$'ten başlatıp iki adım atın. (2) Bütün artıkları 10 ile çarparsak bulunan $\theta$ değişir mi? Yalnız yarısını çarparsak?

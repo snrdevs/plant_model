@@ -1,0 +1,212 @@
+\chapter{Veriyi hazırlamak ve denetleyiciyi bulmak}
+\section{Ham dosyadan kayda: \texttt{v0}}
+Ham dosyalarda konum mm, basınç bar, debi L/dk'dır ve sütun adları dosyadan dosyaya değişir. \kod{veri/v0_ham_veriyi_cevir.m} hepsini tek biçime (SI) getirir. Sütunları \emph{sırasına göre değil adına göre} bulur; böylece sütun sırası değişen bir dosya yanlış okunmaz.
+
+Bir kayıt yüklemek için:
+\begin{kodb}
+baslat;                               % klasör yolları
+D = kayit_al('sinus_1Hz');            % ilk 30 s
+plot(D.t, 1e3*D.r, D.t, 1e3*D.x)      % referans ve konum [mm]
+\end{kodb}
+\begin{center}\begin{tabular}{lll}\toprule
+Alan & Anlam & Birim\\\midrule
+\kod{t r x v} & zaman, referans, konum, hız & s, m, m, m/s\\
+\kod{u} & komut & \%\\
+\kod{pA pB ps pr} & oda, besleme, dönüş basınçları & Pa\\
+\kod{Kp Ki} & testteki kazançlar & \%/m, \%/(m s)\\
+\kod{F} & $\Ac(P_1-P_2)$ & N\\
+\kod{u_bias} & sıfır kayması & \%\\
+\kod{s0} & başlangıç durumu & \\\bottomrule
+\end{tabular}\end{center}
+
+\section{Denetleyiciyi kayıttan okumak: \texttt{n1}}
+Benzetimde testteki denetleyicinin aynısı gerekir. Belgelere güvenmek yerine kayda sorarız: ``komut, hatanın hangi fonksiyonu?'' PI yasası $K_p$, $K_i$ ve sabite göre doğrusaldır; \ref{sec:ekk}.\ kesimdeki yöntem doğrudan uygulanır.
+
+Yanıt çok temizdir: sinüs, üçgen ve frekans taramasında $K_p=5000$, $K_i=45000$; geniş bantta ve \SI{10}{mm} basamakta $K_i=40000$; büyük basamaklarda $K_p=5400$, $K_i=0$. Kalan fark \%0,0004'ten azdır.
+
+\textbf{Bu neyi kanıtlar?} Kalan fark sıfıra bu kadar yakınsa denetleyicide başka terim (ileri besleme, türev) etkin değildir. Hız kanalı da aynı mantıkla çözülmüştür: konum farkı 4.\ dereceden \SI{100}{Hz} Butterworth süzgecinden geçirilince kayıt \SI{0.001}{mm/s} farkla elde edilir.
+
+\section{Valfin sıfır kayması}
+Valf, akım sıfırken tam kapalı değildir; bu kayma günden güne de değişir. Bu yüzden model parametresi sayılmaz, \emph{her kaydın kendisinden} tek sabit olarak bulunur (\kod{kayit_al.m}). Hareketli örneklerde komut dört terimin toplamı yazılır: debiyle orantılı kısım, yönle değişen kısım, komutun değişim hızı ve sabit. Sabit, aranan kaymadır.
+\begin{dikkat}Ayrılmış testlerde de kayma o testin kendisinden alınır. Yani model, sınama testinden tek bir sayı görür. Sonuçları anlatırken bunu söylemek gerekir.\end{dikkat}
+\begin{dene}\kod{n1_kontrolcu_tanimlama}'yı koşun; plant modeli gerekmez, birkaç saniyede biter. Sonra \kod{doymaSiniri}'ni 99,5'ten 200'e çıkarın ve büyük basamaklarda kalan farkın nasıl büyüdüğüne bakın: komut doyduğunda doğrusal denklem geçerli değildir.\end{dene}
+\textbf{Sorular.} (1) \SI{40}{mm} basamakta oransal komut kaç \% olurdu? Komut ne zaman doymadan çıkar?
+
+%=====================================================================
+\chapter{Birinci aşama: valf}
+\section{Tezgâh testi: \texttt{v1}}
+Valf silindirden ayrıyken üç test yapılmıştır. Her biri bir sayı verir.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{k_valf_statik.png}
+\caption{Tezgâh testleri ve model. Soldan sağa: debi kazancı, iç kaçak, basınç kazancı.}\label{fig:vstatik}\end{figure}
+
+\textbf{$K$ --- debi kazancı.} Yükü olmayan valfte $Q=K\,i\sqrt{\Delta P/2}$'dir. $\Delta P=1032$ psi $=\SI{71.2}{bar}$ ve \SI{25}{mA}'da ölçülen en büyük debi \SI{9.46}{L/dk} $=\SI{1.577e-4}{m^3/s}$'dir:
+\[ K=\frac{1{,}577\cdot10^{-4}}{0{,}025\,\sqrt{71{,}2\cdot10^5/2}}=\num{3.34e-6}. \]
+
+\textbf{$x_0$ --- iç kaçak.} Akım sıfırken kaçak en büyüktür. Ölçülen \SI{1.33}{L/dk}'nın \SI{0.64}{L/dk}'sı valfin pilot kademesinin sürekli harcadığı yağdır; çıkarılır. Kalan \SI{0.69}{L/dk} dört kenarın kaçağıdır ve $Q=\sqrt2\,K\,x_0\sqrt{P_S-P_R}$ ile $x_0=\SI{0.534}{mA}$ verir. Yani valf ``kapalıyken'', tam akımın \%2'si kadar açıkmış gibi kaçırır.
+
+\textbf{$k$ --- basınç kazancı.} Yük hattı kapatılır; akım biraz artınca yük basıncı hızla yükselir. $i=x_0$'daki basınçtan $k=\tfrac12\sqrt{(P_S+\PL)/(P_S-\PL)}-1=1{,}83$ bulunur.
+\begin{dikkat}Bu son sayı zayıftır. Formülde $P_S-\PL$ gibi küçük bir fark paydadadır ($205-193=12$ bar) ve basınç kazancı eğrisinin gidişi ile dönüşü ayrıdır. \SI{193}{bar} elle okunmuştur. Bu yüzden \kod{v1}'in sonuçları \emph{son değer değil, aramanın başlangıcıdır}. Nitekim arama $k$ için 0,4 bulur.\end{dikkat}
+
+\section{Düzenekteki debi eğrisi: \texttt{v2}}
+Tezgâh testi az sayıda akımda ve tek basınçta yapılır. Valfin düzenekteki davranışı için pistonu debi ölçer gibi kullanırız: piston ne kadar hızlı gidiyorsa o kadar yağ girmiştir.
+\begin{equation}
+q=\Ac\,v+\frac{V_0}{2\BE}\,\dot P_L\label{eq:yukdebi}
+\end{equation}
+İkinci terim yağın sıkışması için gereken küçük düzeltmedir. Aynı anda ölçülen basınçlar ve komut statik modele verilir, modelin debisi hesaplanır. \emph{İkisinin farkı, modelde neyin eksik olduğunu gösterir.}
+\begin{figure}[H]\centering\includegraphics[width=.75\textwidth]{k_valf_harita.png}
+\caption{Ölçülen debinin statik modelden sapması, akım eşdeğeri olarak. Çizgi, eklenen düzeltmedir.}\label{fig:vharita}\end{figure}
+
+Şekil~\ref{fig:vharita} bütün işin en öğretici grafiklerinden biridir. Model doğru olsaydı noktalar sıfır çizgisinde dururdu. Bunun yerine iki düzen görülür:
+\begin{itemize}[leftmargin=*]
+\item Sıfırın iki yanında debi beklenenden \emph{az}dır (soldaki $+$, sağdaki $-$; ikisi de sıfıra doğru çeker).
+\item $-\SI{6}{mA}$ dolayında sapma dar bir aralıkta tersine döner; pozitif yönde aynı değişim yayvandır.
+\end{itemize}
+\eqref{eq:ie}'deki terimler bu grafiğe bakılarak eklenmiştir. Fark RMS olarak \SI{0.39}{mA}'dan \SI{0.04}{mA}'ya iner.
+
+\textbf{Genel ders.} Modele terim eklemek kolaydır. Önce artığı (ölçüm $-$ model) \emph{uygun değişkene göre} çizin. Artıkta bir düzen varsa eksik bir şey vardır; dağınıksa eklenecek bir şey yoktur.
+\begin{ozet}
+\item Üç tezgâh testi $\to$ $K$, $x_0$, $k$. Yalnız $K$ sağlamdır.
+\item Piston, düzenekteki debi ölçerdir.
+\item Bu aşamanın bütün sayıları 3.\ aşamada yeniden aranır.
+\end{ozet}
+\textbf{Sorular.} (1) \SI{193}{bar} yerine \SI{180}{bar} okunsaydı $k$ kaç çıkardı?
+
+%=====================================================================
+\chapter{İkinci aşama: sürtünme ve kütle}
+\section{Temel fikir}
+\eqref{eq:hareket}'i sürtünme için çözün ve basınç kanalının gecikmesini ($t_p$) katın:
+\begin{equation} F_f(t)=\Ac\PL(t)-M\,\dot v(t-t_p).\label{eq:ff}\end{equation}
+Sağ tarafın hepsi ölçülür ya da ölçümden hesaplanır; yalnız $M$ ve $t_p$ bilinmez. Valf hiç görünmez. Bu aşamanın bağımsızlığı buradan gelir.
+
+\section{Elle ulaşılan ilk değerler: \texttt{s1}}
+\textbf{Kütle: hızlı testten.} \SI{40}{mm} basamakta ivme büyüktür; atalet sürtünmenin yaklaşık yirmi katıdır. Gecikme küçük olduğundan $a(t-t_p)\approx a(t)-t_p\,\dot a(t)$ yazılır ve kuvvet dengesi bilinmeyenlere göre doğrusal olur:
+\[ F=M\,a+(Mt_p)(-\dot a)+b\,v+F_c\,\mathrm{sgn}(v)+\text{sabit}. \]
+Binlerce örnek, beş bilinmeyen, tek ters bölü işareti: $M=\SI{4.65}{kg}$.
+
+\textbf{Sürtünme eğrisi: yavaş testten.} İvmenin sıfıra yakın olduğu örnekler seçilir, hıza göre gruplanır, her gruptan ortanca alınır. Noktalar doğrudan Stribeck eğrisini çizer.
+\begin{figure}[H]\centering\includegraphics[width=.75\textwidth]{surtunme_ilk.png}
+\caption{Kararlı kaymada ölçülen sürtünme ve ilk tahmin. En sağdaki ve en soldaki nokta açık çevrim testindendir.}\end{figure}
+En uçtaki iki noktaya dikkat edin. Sinüs ve üçgenlerin çoğu \SI{0.2}{m/s}'nin altındadır; oradan $b$'nin eğimi güvenle okunamaz. Eğimi belirleyen, \SI{1.3}{m/s}'deki açık çevrim testidir. \emph{Parametreyi bulmak istediğiniz bölgede veri olmalıdır.}
+
+\section{Dört yasanın yarışı: \texttt{s2}}
+Şimdi $M$, $t_p$ ve sürtünme parametreleri birlikte aranır. Ölçülen hız sürtünme yasasına verilir; yasanın kuvveti ile \eqref{eq:ff} karşılaştırılır. Her kaydın hatası, o kayıtta ``bir birim'' sayılan kuvvete bölünür:
+\[ \sigma_j=\sqrt{(\SI{3}{N})^2+(0{,}05\,F_{\text{atalet},j})^2}. \]
+Basamaklarda kuvvetler çok büyüktür; bu bölme olmasa arama yalnız basamaklara bakardı. Her yasa beş ayrı başlangıçtan aranır.
+
+\begin{table}[H]\centering\small
+\caption{Dört yasa: maliyet ve RMS kuvvet farkı [N] (zincirin sonucu, \texttt{surtunme\_karsilastirma.csv}).}\label{tab:yasa}
+\begin{tabular}{lrrrrr}\toprule
+Yasa & Maliyet & Eğitim & Ayrılmış & 10 mm bas. & 80--160 mm bas.\\\midrule
+Statik Stribeck & 61,2 & 4,1 & 3,4 & 19,6 & 17,1\\
+LuGre & 38,1 & 3,6 & 2,9 & 12,7 & 12,5\\
+\textbf{Filmli LuGre} & \textbf{33,2} & 3,6 & 3,0 & 11,2 & 12,0\\
+Filmli elasto-plastik & 35,7 & 3,7 & 2,7 & 11,8 & 13,2\\\bottomrule
+\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{surtunme.png}
+\caption{Solda kararlı kayma. Sağda, aramada kullanılmayan bir kayıtta yön değişimi: statik yasa erken döner ve dönmeden önce ölçümde olmayan bir tepe verir.}\label{fig:s2}\end{figure}
+
+\textbf{Karar nasıl verilir?} Statik yasa açıkça elenir. Kalan üçünün farkı küçüktür. Filmli LuGre'nin seçilme nedeni en düşük eğitim maliyetini ve \SI{10}{mm} basamakta en küçük farkı vermesidir. Elasto-plastik yasa yavaş ayrılmış testlerde biraz daha iyidir (2,7'ye karşı 3,0 N). Yani bu, ``tek doğru yasa'' değil, savunulabilir bir seçimdir.
+
+\section{Hangi sayıya güvenilir? \texttt{s3}}\label{sec:s3}
+Kayıtlar birer birer çıkarılıp arama yinelenir. Bir kaydın çıkması sayıyı çok değiştiriyorsa veri o sayıyı iyi belirlemiyordur.
+\begin{center}\small\begin{tabular}{lccl}\toprule
+Parametre & Zincirin sonucu & Kayıt çıkarınca & Yorum\\\midrule
+$M$ (kg) & 4,62 & 4,60--4,65 & çok iyi\\
+$t_p$ (ms) & 0,50 & 0,48--0,52 & çok iyi\\
+$F_{c+}$, $F_{c-}$ (N) & 16,3; 25,0 & 15,5--16,5; 22,5--26,0 & iyi\\
+$b_+$, $b_-$ (N s/m) & 27,4; 29,9 & 25,7--29,0; 27,4--33,0 & iyi\\
+$F_{s+}$, $F_{s-}$ (N) & 33,5; 40,3 & 28,3--49,5; 34,9--54,1 & zayıf\\
+$\tau_\uparrow$ (ms) & 3,3 & 0,4--6,5 & çok zayıf\\
+$\tau_\downarrow$ (ms) & 17 & 15--76 & çok zayıf\\\bottomrule
+\end{tabular}\end{center}
+Zayıf parametreler ``yanlış'' değildir; birlikte doğru kuvveti verirler. Ama ``filmin boşalma süresi 17 ms'dir'' demek yanlış olur: referans kümede aynı sayı 50 ms'dir ve maliyetler neredeyse eşittir (33,21 ve 33,19).
+\begin{dikkat}Buradaki $F_s$, durup bekleyen mili ilk kez harekete geçiren kuvvet değildir. Ayrı kopma testlerinde o kuvvet 60--67 N ölçülmüştür. Hareketli testlerde piston yalnız bir an durur. Modeli uzun beklemeden sonraki kalkış için kullanmayın.\end{dikkat}
+\begin{ozet}
+\item Kütle hızlı testten, sürtünme eğrisi yavaş testten.
+\item Dinamik yasa şart; hangisi olduğu ikincil.
+\item Kayıt çıkarma, hangi sayının yorumlanabileceğini gösterir.
+\end{ozet}
+\textbf{Sorular.} (1) \eqref{eq:ff}'yi neden bütün testlerde değil, yalnız yüksüz bir düzenekte kullanabiliyoruz? (2) Açık çevrim kaydını eğitimden çıkarırsanız en çok hangi parametrenin bozulmasını beklersiniz?
+
+%=====================================================================
+\chapter{Üçüncü aşama: valf ve yağ, kapalı çevrimde}\label{ch:plant}
+\section{Neden kapalı çevrimde?}
+İlk akla gelen, ölçülen komutu modele verip konumu karşılaştırmaktır. İki nedenle çalışmaz:
+\begin{enumerate}[leftmargin=*]
+\item Eksen bir \emph{integral alıcıdır}: komut hızı belirler, konum hızın birikimidir. Sıfır kaymasındaki küçücük bir hata konumu sürekli kaydırır. Örneğin \%0,1 komut hatası kabaca \SI{1.3}{mm/s} hız, \SI{10}{s}'de \SI{13}{mm} kayma demektir. Arama fiziği bırakıp bu kaymayı kapatmaya uğraşır.
+\item Geri besleme altında kaydedilmiş komut, bozucuların etkisini zaten taşır. Bu da bulunan değerleri yanlı kılar~\cite{ljung}.
+\end{enumerate}
+Bunun yerine modelin başına da testteki PI'yı koyarız. Model de düzenek de aynı referansı izler; komut dahil her şeyi model kendisi üretir.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>={Latex[length=2mm]},b/.style={draw=ana,fill=ana!5,align=center,minimum height=11mm,inner sep=4pt}]
+\node[b,minimum width=48mm](r){Düzenek: PI + eksen};\node[b,minimum width=48mm,below=10mm of r](m){Model: aynı PI + \texttt{eksen\_sim}};
+\node[b,right=26mm of $(r.east)!.5!(m.east)$](J){Maliyet $J$};
+\coordinate(s) at ($(r.west)+(-8mm,0)$);\draw[->]($(s)+(-8mm,0)$)node[left]{$r$}--(r.west);\draw[->](s)|-(m.west);
+\draw[->](r.east)-|node[above,pos=.3]{ölçüm}(J.north);\draw[->](m.east)-|node[above,pos=.3]{benzetim}(J.south);
+\draw[->](r)--node[right]{$P_S,P_R$}(m);\draw[->,dashed](J.east)--++(5mm,0)--++(0,-22mm)-|node[pos=.25,below]{yeni parametreler}(m.south);
+\end{tikzpicture}
+\caption{Kapalı çevrim tanımlaması.}\end{figure}
+
+\section{Başlangıç noktası: \texttt{p1}}
+İlk iki aşamanın sonuçları 34 elemanlı \kod{p} vektöründe toplanır. Ölü hacim için ayrıca bir hesap yapılır. \SI{40}{mm} basamaktan \SI{40}{ms} sonra yük basıncı hâlâ salınır; spektrumunun tepesi yaklaşık \SI{104}{Hz}'dir. \eqref{eq:fh} ters çevrilir:
+\[ V_0=\frac{2\BE\Ac^2}{M(2\pi f)^2}\;\Rightarrow\;V_d=V_0-\frac{\Ac L}{2}\approx\SI{46}{cm^3}. \]
+Aramanın sonunda bulunan değer 49--\SI{50}{cm^3}'tür. İyi bir başlangıç, işin yarısıdır.
+
+\section{Maliyet: ``iyi'' ne demek?}
+Her kayıtta dört fark alınır, her biri bir birim sayılan hataya bölünür:
+\begin{center}\small\begin{tabular}{lcc}\toprule
+Sinyal & Sinüs, üçgen, tarama & Basamak (ağırlık 5)\\\midrule
+Konum & \SI{20}{\micro\metre} $\times\,c$ & \SI{30}{\micro\metre}\\
+Hız & \SI{1}{mm/s} $\times\,c$ & \SI{4}{mm/s}\\
+Kuvvet $\Ac\PL$ & \SI{4}{N} & \SI{12}{N}\\
+Ortalama oda basıncı & \SI{3}{bar} & \SI{3}{bar}\\\bottomrule
+\end{tabular}\end{center}
+$c=1+(\text{RMS izleme hatası})/\SI{1.5}{mm}$, hızlı testlerin baskın olmasını önler. Kayıtlar uzunluklarından bağımsız, eşit ağırlıktadır. $J$ bütün kareli farkların toplamıdır.
+
+\textbf{Neden konum tek başına yetmez?} Konumu PI zaten düzeltir. Hız ve kuvvet yağın salınımını ``görür''. Ortalama basınç ise iki kaçak açıklığının ($x_{0S}$, $x_{0R}$) oranını görür. Her sinyal başka parametreleri belirler.
+
+\section{Ağırlık sonucu değiştirir: gerçek bir hikâye}\label{sec:agirlik}
+İlk denemede basamakların birim hatası beş kat genişti. Arama sinüslerde güzel sonuç verdi, ama basamaktan sonraki salınım modelde çok çabuk sönüyordu. Neden, sızıntıdaydı: $C_T\approx\num{1.1e-12}$. Sinüsleri biraz iyileştiren bu değer, basamakta sahte bir sönüm yaratıyordu.
+
+Basamak ağırlığı 1'den 5'e çıkarılınca $C_T$ altıda birine indi, salınım yerine oturdu.
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{salinim.png}
+\caption{(a) Ayrılmış \SI{10}{mm} basamakta yük basıncı. (b) Aynı modelin zayıf yanı: yön değişiminden sonra model ölçümden uzun salınır.}\label{fig:salinim}\end{figure}
+Bedeli de vardı: sinüs ve üçgenlerde konum farkı büyüdü (ortanca 16'dan \SI{21}{\micro\metre}'ye). Yapı aynı olduğu halde iki farklı ``en iyi'' model çıkmıştı. Salınımı doğru veren seçildi; çünkü denetleyicinin kararlılık payını rezonans belirler.
+
+\textbf{Ders.} Maliyet fonksiyonu tarafsız değildir; ``benim için hangi hata önemli?'' sorusunun sayıya dökülmüş halidir. Bu karar yazılmalı ve gerekçelendirilmelidir.
+\begin{dene}\kod{p2} içinde \kod{basamak_agirlik = 1} ve \kod{cikti = 'deneme.mat'} yapıp koşun. Sızıntının büyüdüğünü ve \SI{10}{mm} basamakta basınç farkının 0,86'dan \SI{2.7}{bar}'a çıktığını göreceksiniz.\end{dene}
+
+\section{Arama ve yerel çukurlar: \texttt{p2}}\label{sec:ikicozum}
+17 parametre üç ayrı başlangıçtan aranır. Zincirin kendi sürtünmesiyle yapılan koşuda aramalardan bazıları 9,3 ve 9,6 maliyetinde kalır; en iyisi \num{8.858}'e iner. Tek başlangıçla yetinseydik kötü bir çözümü son sonuç sanabilirdik.
+
+Zincir makaledeki sayılara varıyor mu? İki koşu yapıldı:
+\begin{center}\small\begin{tabularx}{\textwidth}{lccY}\toprule
+Sürtünme kaynağı & Bulunan $J$ & Referansın $J$'si & Sonuç\\\midrule
+referans & 8,5995 & 8,5997 & Aynı çözüm; 17 parametreden 15'i \%1 içinde\\
+yeni (\kod{s2}'nin sonucu) & 8,858 & 8,600 & $K$, $x_0$, $V_d$ \%2 içinde; $i_c$, $n$, $C_T$ \%18--55 farklı\\\bottomrule
+\end{tabularx}\end{center}
+İki sürtünme kümesi neredeyse aynı maliyettedir ama zayıf parametreleri farklıdır; bu fark valf aramasının zayıf parametrelerine taşınır. Test uyumu ise iki durumda da hemen hemen aynıdır. \emph{Sayılar farklı, davranış aynı}: bir parametrenin zayıf belirlenmesi tam olarak budur.
+
+\section{Belirsizlik: \texttt{p3}}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{k_maliyet.png}
+\caption{Referans çözüm çevresinde maliyet. (a) Bir parametre değişirken $J$. (b) $\omega_v$ ve $T_d$ birlikte değişirken $J$; koyu bölge en düşük maliyet, kırmızı nokta bulunan çözüm, kesikli çizgi $T_d+2/\omega_v=\SI{2.37}{ms}$.}\label{fig:maliyet}\end{figure}
+Şekil~\ref{fig:maliyet} belirsizliği gözle gösterir.
+
+\textbf{(a) Duyarlılık.} $K$'yi \%20 değiştirmek maliyeti 8,6'dan 200--340'a fırlatır: veri $K$'yi çok iyi bilir. $V_d$'nin çukuru yayvandır. $C_T$'nin çizgisi düzdür: \%20'lik değişimi veri neredeyse fark etmez.
+
+\textbf{(b) Telafi.} $\omega_v$ ile $T_d$ tek tek değiştirilince maliyet artar; ama \emph{birlikte}, vadi boyunca değiştirilince az değişir. Veri ikisinin toplam gecikmesini bilir, nasıl paylaşıldığını iyi bilmez. Kesikli çizgi 4.\ bölümdeki basit toplam gecikme formülüdür ve vadiyi izler. Betik bunu sayıyla da verir: ilişki katsayısı 0,96.
+
+\begin{center}\small\begin{tabularx}{\textwidth}{lY}\toprule
+Grup & Parametreler ve okunuşu\\\midrule
+İyi belirlenen & $K$, $V_d$. Tek başına yorumlanabilir ($V_d$, $\BE$ kabulüyle)\\
+Yalnız birlikte & $x_{0S}$--$x_{0R}$ (0,99), $\omega_v$--$T_d$ (0,96), $k$--$g_0$ ($-0{,}92$)\\
+Zayıf & $C_T$; ayrıca $i_c$ ve $n$\\\bottomrule
+\end{tabularx}\end{center}
+\begin{dikkat}Kayıt çıkarma aralıkları istatistiksel güven aralığı değildir. \kod{p3} aramayı en çok 8 yinelemeyle ve bulunan çözümden başlatır; gerçek belirsizlik daha geniş olabilir.\end{dikkat}
+\begin{ozet}
+\item Model, testteki PI ile birlikte aranır.
+\item Maliyetteki ağırlıklar bir mühendislik kararıdır.
+\item Birkaç başlangıç deneyin; en düşük maliyet kalır.
+\item Bir parametrenin değeri ile güvenilirliği iki ayrı bilgidir.
+\end{ozet}
+\textbf{Sorular.} (1) $\omega_v$'yi 2000'e sabitleseydiniz $T_d$ yaklaşık kaça gelirdi? (2) Oda basıncı farkını maliyetten çıkarırsanız hangi parametreler belirsizleşir?

@@ -1,0 +1,59 @@
+% Derleme (bu klasörde iki kez): xelatex kitap.tex
+\documentclass[11pt,a4paper,openany]{book}
+\usepackage{fontspec}
+\usepackage{babel}
+\babelprovide[import,main]{turkish}
+\usepackage[left=2.6cm,right=2.4cm,top=2.5cm,bottom=2.5cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,graphicx,xcolor,caption,enumitem,tabularx,longtable,float}
+\usepackage{siunitx}\sisetup{output-decimal-marker={,},per-mode=symbol,range-phrase=--,range-units=single,group-minimum-digits=5}
+\DeclareSIUnit{\bar}{bar}\DeclareSIUnit{\litre}{L}\DeclareSIUnit{\dk}{dk}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning,calc,patterns}
+\usepackage{fancyvrb,titlesec,fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Servo-hidrolik bir ekseni tanımlamak},pdfauthor={}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt plus 1pt}\emergencystretch=3em
+\linespread{1.1}
+\captionsetup{font=small,labelfont=bf}
+\addto\captionsturkish{\renewcommand{\tablename}{Çizelge}}
+\newcommand{\bolumadi}{Bölüm}
+\raggedbottom
+\definecolor{ana}{RGB}{25,70,125}
+\titleformat{\chapter}[display]{\normalfont\bfseries\color{ana}\raggedright}{\Large \bolumadi\ \thechapter}{4pt}{\Huge}
+\titleformat{name=\chapter,numberless}{\normalfont\bfseries\color{ana}}{}{0pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat*{\section}{\Large\bfseries\color{ana}}
+\titleformat*{\subsection}{\large\bfseries}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\nouppercase{\leftmark}}\fancyhead[R]{\small\thepage}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\DefineVerbatimEnvironment{kodb}{Verbatim}{fontsize=\footnotesize,frame=leftline,framerule=1.5pt,rulecolor=\color{ana},xleftmargin=4mm,framesep=3mm}
+\newcommand{\kod}[1]{\texttt{\small\detokenize{#1}}}
+\newtcolorbox{kutu}[2][ana]{breakable,colback=#1!4,colframe=#1!75!black,title={#2},fonttitle=\bfseries,boxrule=.5pt,arc=1.5pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newenvironment{ozet}{\begin{kutu}{Bu bölümden akılda kalması gerekenler}\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=0pt]}{\end{itemize}\end{kutu}}
+\newenvironment{dikkat}{\begin{kutu}[red]{Dikkat}}{\end{kutu}}
+\newenvironment{dene}{\begin{kutu}[green!60!black]{Kendiniz deneyin}}{\end{kutu}}
+\newenvironment{nerede}{\begin{kutu}[gray]{Kodda nerede?}}{\end{kutu}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\PL}{P_L}\newcommand{\BE}{\beta_e}\newcommand{\Ac}{A}
+\graphicspath{{sekiller/}{../sonuclar/}}
+\renewcommand{\topfraction}{.9}\renewcommand{\textfraction}{.07}\renewcommand{\floatpagefraction}{.8}
+\begin{document}
+\frontmatter
+\begin{titlepage}\centering\vspace*{4cm}
+{\Huge\bfseries\color{ana} Servo-hidrolik bir ekseni\\[6pt] tanımlamak\par}\vspace{8mm}
+{\Large Ham test kaydından, konumu, hızı ve basıncı\\ doğru veren bir modele\par}\vspace{14mm}
+\includegraphics[width=.8\textwidth]{k_oynatma.png}\par\vfill
+{\large Bu deponun açıklamalı kitabı\par}\vspace{3mm}{Aralık 2026\par}
+\end{titlepage}
+\tableofcontents
+\input{b0_onsoz}
+\mainmatter
+\input{b1_temel}
+\input{b2_model}
+\input{b3_tanimlama}
+\input{b4_kullanim}
+\appendix
+\renewcommand{\bolumadi}{Ek}
+\input{b5_ekler}
+\end{document}

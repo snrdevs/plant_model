@@ -1,0 +1,204 @@
+\chapter{Valften harekete: fizik}\label{ch:fizik}
+Komut verildiğinde sırayla şunlar olur: sürgü kayar, yağ odaya girer, basınç yükselir, piston itilir, sürtünme karşı koyar. Bu bölüm zincirin ilk dört halkasını kurar.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,>={Latex[length=2mm]},b/.style={draw=ana,fill=ana!5,align=center,minimum height=11mm,inner sep=4pt}]
+\node[b](a){sürgü\\$u\to i$};\node[b,right=8mm of a](c){etkin akım\\$i\to i_e$};\node[b,right=8mm of c](d){kenar debileri\\$Q_1,Q_2$};\node[b,right=8mm of d](e){oda basınçları\\$P_1,P_2$};\node[b,right=8mm of e](f){hareket\\$v,x$};
+\node[b,below=9mm of f](g){sürtünme\\$F_f$};
+\draw[->](a)--(c);\draw[->](c)--(d);\draw[->](d)--(e);\draw[->](e)--(f);
+\draw[->](f)--(g);\draw[->](g.east)--++(4mm,0)|-(f.east);
+\draw[->](e.south)--++(0,-6mm)-|node[pos=.25,below]{basınç debiyi etkiler}(d.south);
+\draw[->](f.north)--++(0,5mm)-|node[pos=.25,above]{hareket hacmi değiştirir}(e.north);
+\end{tikzpicture}
+\caption{Plant içindeki neden-sonuç ilişkileri.}\end{figure}
+
+\section{Sürgü: komut hemen işlemez}
+Komuttan sonra önce hiçbir şey olmaz (ölü zaman $T_d$), sonra sürgü hedefine yumuşak biçimde gider. İkisini birlikte şöyle yazarız:
+\begin{equation}
+\ddot i+2\zeta_v\omega_v\,\dot i+\omega_v^2\,i=\omega_v^2\,k_u\big(u(t-T_d)-u_0\big),\qquad k_u=\SI{0.25}{mA}/\%1.\label{eq:surgu}
+\end{equation}
+$\omega_v$ sürgünün hızını, $\zeta_v$ salınımını belirler. $\zeta_v=1$ alınmıştır: sürgü salınmadan yerine oturur.
+
+Yavaş sinyaller için bu iki etkinin toplamı tek bir gecikme gibi davranır: $T_d+2\zeta_v/\omega_v=1{,}07+1{,}30\approx\SI{2.4}{ms}$. Bu toplamı aklınızda tutun; 10.\ bölümde neden ikisinin ayrı ayrı bulunamadığını açıklayacak.
+
+\section{Orifis: basınç farkının karekökü}
+Dar bir geçitten geçen debi, açıklıkla ve basınç farkının kareköküyle orantılıdır:
+\[ Q=K\cdot(\text{açıklık})\cdot\sqrt{\Delta P}. \]
+Karekök, enerjinin korunumundan gelir: basınç farkı yağın kinetik enerjisine ($\tfrac12\rho V^2$) dönüşür, hız da $\sqrt{\Delta P}$ ile artar. Burada açıklığı milimetreyle değil, \textbf{akımla} (amper) ölçüyoruz; çünkü bildiğimiz odur. $K$'nin birimi bu yüzden $\mathrm{m^3/(s\,A\,\sqrt{Pa})}$'dır.
+
+\textbf{Sayıyla.} Tam komutta ($i=\SI{25}{mA}$) piston ne kadar hızlı gider? Yağ iki geçitten geçer (girişte ve çıkışta), yük olmadığından her birine toplam düşümün yarısı kalır. Besleme \SI{200}{bar}, dönüş \SI{6}{bar} ise:
+\[
+v=\frac{K\,i\,\sqrt{(P_S-P_R)/2}}{\Ac}=\frac{3{,}31\cdot10^{-6}\cdot0{,}025\cdot\sqrt{97\cdot10^5}}{2{,}0106\cdot10^{-4}}\approx\SI{1.28}{m/s}.
+\]
+Açık çevrim testinde ölçülen hız \SI{1.3}{m/s}'dir. Tek satırlık hesap doğru yere varır; modelin geri kalanı ayrıntıdır, ama denetim için önemli olan da o ayrıntıdır.
+
+\section{Sıfır civarı: kapalı valf de kaçırır}\label{sec:kacak}
+Sürgü ile gövde arasında birkaç mikrometrelik boşluk vardır. Valf ``kapalıyken'' bile yağ beslemeden dönüşe sızar. İdeal orifis denklemi bunu göstermez. Eryılmaz ve Wilson'ın modeli~\cite{eryA}, her kenara sıfırda bir eşdeğer açıklık ($x_0$) verir:
+\[
+\text{açılan kenar: }\;x_0+|i_e|,\qquad\qquad \text{kapanan kenar: }\;\frac{x_0^2}{x_0+k\,|i_e|}.
+\]
+Akım sıfırken ikisi de $x_0$'a eşittir, yani eğri kopmaz. Akım büyüdükçe kapanan kenardaki kaçak azalır; ne hızla azaldığını $k$ belirler.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{k_valf.png}
+\caption{(a) İki besleme kenarının açıklığı ve ideal valf. (b) Etkin akım, sıfır civarı. (c) Etkin akımın makara akımından farkı, bütün aralık.}\label{fig:kvalf}\end{figure}
+
+Dört kenar vardır: besleme$\to$A, A$\to$dönüş, besleme$\to$B, B$\to$dönüş. Pozitif akımda birinci ve dördüncü açılır. Odaya giren net debi, girenden çıkanın çıkarılmasıyla bulunur. $i_e\ge0$ için:
+\begin{align}
+Q_1&=K\Big[(x_{0S}+i_e)\sqrt{P_S-P_1}-\frac{x_{0R}^2}{x_{0R}+k\,i_e}\sqrt{P_1-P_R}\Big],\label{eq:q1}\\
+Q_2&=K\Big[\frac{x_{0S}^2}{x_{0S}+k\,i_e}\sqrt{P_S-P_2}-(x_{0R}+i_e)\sqrt{P_2-P_R}\Big].\label{eq:q2}
+\end{align}
+$i_e<0$ olunca iki oda rol değiştirir. Besleme ve dönüş kenarlarının açıklığı ($x_{0S}$, $x_{0R}$) ayrı tutulmuştur.
+
+\textbf{Neden ayrı?} Şekil~\ref{fig:kayit1}'de piston durduğunda basınçların düştüğünü gördük. Akım ve hareket sıfırken giren kaçak çıkana eşittir: $x_{0S}\sqrt{P_S-P}=x_{0R}\sqrt{P-P_R}$. İki kenar eşit olsaydı oda basıncı besleme ile dönüşün tam ortasında (yaklaşık \SI{103}{bar}) kalırdı. Basınç bunun altına düşüyorsa dönüş kenarı daha açıktır. Aramanın bulduğu da budur: $x_{0R}=\SI{0.46}{mA}$, $x_{0S}=\SI{0.30}{mA}$.
+
+\section{Etkin akım: düz çizgiden iki sapma}
+Bu valfte debi, akımla tam orantılı artmaz. Ölçülen eğride iki sapma vardır ve ikisi de makara akımı $i$'yi etkin akım $i_e$'ye çeviren bir düzeltmeyle modele girer:
+\begin{equation}
+i_e=\underbrace{i\left[1-(1-g_0)e^{-(|i|/i_c)^n}\right]}_{\text{sıfır civarı: kazanç düşük}}\;-\;\underbrace{\frac{a_1}{1+e^{(i+i_1)/w_1}}+\frac{a_2}{1+e^{-(i-i_2)/w_2}}}_{\text{büyük açıklık: debi fazla}}\label{eq:ie}
+\end{equation}
+
+\textbf{Birinci parça.} $i=0$'da üstel terim 1'dir, kazanç $g_0=0{,}73$ katına iner. $|i|$ büyüdükçe üstel terim söner, kazanç 1'e döner. $i_c$ bölgenin genişliği, $n$ geçişin keskinliğidir.
+
+\textbf{İkinci parça.} $1/(1+e^{-s})$ yumuşak bir basamaktır: $s$ çok negatifken 0, çok pozitifken 1. Pozitif yönde $i_2=\SI{9.5}{mA}$ civarında debiye $a_2=\SI{0.68}{mA}$'lik ek açıklık katar; $w_2$ geçişin genişliğidir. Negatif yönde aynı iş $i_1=\SI{5.6}{mA}$'da, çok daha keskin olur.
+\begin{dikkat}Bu düzeltmenin fiziksel bir türetimi yoktur. Ölçülen eğriyi düzgün bir fonksiyonla ifade eder ve \emph{bu valfe} özgüdür. Başka bir valfte yeniden ölçülmelidir.\end{dikkat}
+
+\section{Yağ sıkışır: basınç denklemi}
+Yağ, çok sert bir yay gibidir. Hacim modülü $\BE$, yağı bağıl olarak sıkıştırmak için gereken basınçtır: $\dot P=\BE\cdot(\text{fazladan giren debi})/V$. \SI{1.6}{GPa} ile hacmi \%1 küçültmek \SI{160}{bar} ister.
+
+Bir odaya valften $Q_1$ girer. Piston ilerlerken oda $\Ac v$ hızında büyür. Pistonun kenarından da $C_T\PL$ kadar sızar. Kalan debi yağı sıkıştırır:
+\begin{equation}
+\dot P_1=\frac{\BE}{V_0+\Ac x}\left(Q_1-\Ac v-C_T\PL\right),\qquad \dot P_2=\frac{\BE}{V_0-\Ac x}\left(Q_2+\Ac v+C_T\PL\right).\label{eq:basinc}
+\end{equation}
+$V_0=\Ac L/2+V_d$, piston ortadayken oda hacmidir. $V_d$ \emph{ölü hacimdir}: valf ile silindir arasındaki kanallarda duran, piston süpürmese de sıkışan yağ.
+
+\section{Hareket ve doğal frekans}
+\begin{equation} M\dot v=\Ac\PL-F_f,\qquad\dot x=v.\label{eq:hareket}\end{equation}
+
+Valf kapalıyken pistonu itmeye çalışın: bir oda sıkışır, öbürü genleşir. İki yağ yayı pistonu geri iter. Toplam yay katılığı ve doğal frekans:
+\begin{equation}
+k_h=\frac{2\BE\Ac^2}{V_0},\qquad f_h=\frac1{2\pi}\sqrt{\frac{k_h}{M}}.\label{eq:fh}
+\end{equation}
+\textbf{Sayıyla.} $V_0=19{,}1+49{,}6=\SI{68.7}{cm^3}$ olduğundan
+\[
+k_h=\frac{2\cdot1{,}6\cdot10^9\cdot(2{,}0106\cdot10^{-4})^2}{6{,}87\cdot10^{-5}}=\SI{1.88e6}{N/m},\qquad f_h=\frac1{2\pi}\sqrt{\frac{1{,}88\cdot10^6}{4{,}62}}\approx\SI{102}{Hz}.
+\]
+Bir basamaktan sonra görülen salınım budur. Kapalı çevrimde ölçülen değer \SI{95}{Hz} dolayındadır.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{k_oynatma.png}
+\caption{\SI{10}{mm} basamakta bir parametre değiştirilip öbürleri sabit tutulmuştur. Mavi eğriler sol ve orta grafikte referans modeldir, sağda referans kırmızıdır.}\label{fig:oynatma}\end{figure}
+Şekil~\ref{fig:oynatma} denklemi doğrular. Ölü hacim ya da kütle artınca salınım yavaşlar. Sızıntı artınca frekans değişmez, salınım çabuk söner. Her parametrenin ölçümde \emph{kendine özgü bir izi} vardır; tanımlamayı mümkün kılan budur.
+
+\begin{dikkat}\eqref{eq:fh}'de $\BE$ ile $V_0$ yalnız oran olarak görünür. Frekanstan ikisi ayrı ayrı bulunamaz. Bu yüzden $\BE=\SI{1.6}{GPa}$ \emph{kabul edilmiş}, $V_d$ aranmıştır. Bulunan \SI{50}{cm^3}, gerçek kanal hacmi olmak zorunda değildir; bu kabulle birlikte geçerli bir eşdeğerdir.\end{dikkat}
+
+\section{Denetleyici}
+\begin{equation}
+u_n=K_p\,e_n+I_n,\qquad I_n=I_{n-1}+K_iT_s\,e_n,\qquad e=r-x,\quad |u|\le\%100.\label{eq:pi}
+\end{equation}
+\textbf{Sayıyla.} $K_p=\SI{5000}{\percent/m}$ olduğundan \SI{1}{mm} hata \%5 komut üretir. Yukarıdaki hesaba göre \%1 komut yaklaşık \SI{12.8}{mm/s} hız verir. İkisinin çarpımı ($5000\times0{,}0128\approx\SI{64}{1/s}$) çevrim kazancıdır: oransal denetimde hata kabaca $1/64\,\mathrm{s}\approx\SI{16}{ms}$'lik zaman sabitiyle kapanır.
+
+\begin{nerede}Bütün bu denklemler \kod{ortak/eksen_sim.m} içinde, aynı sırayla yazılıdır. Parametrelerin adları, birimleri ve \kod{p} vektöründeki yerleri \kod{ortak/par_adlari.m} içindedir.\end{nerede}
+\begin{ozet}
+\item Debi $\propto$ açıklık $\times\sqrt{\Delta P}$. Kapalı valf kaçırır.
+\item Yağ yaydır; kütleyle birlikte yaklaşık \SI{100}{Hz}'de salınır.
+\item $V_d$ frekansı, $C_T$ sönümü, $K$ hızı belirler.
+\end{ozet}
+\textbf{Sorular.} (1) Ölü hacim 50 yerine \SI{15.3}{cm^3} olsaydı doğal frekans kaç Hz olurdu? (2) $K$ \%5 hatalıysa bunu en kolay hangi testte görürsünüz?
+
+%=====================================================================
+\chapter{Sürtünme}
+\section{Kararlı kayma: Stribeck eğrisi}
+Pistonu sabit hızla çekin ve kuvveti ölçün. Beklenen, ``hız arttıkça sürtünme artar''dır. Oysa düşük hızda tersi olur: hız arttıkça sürtünme \emph{azalır}. Çünkü mil ile conta arasına giderek daha çok yağ girer ve temas azalır. Yağ filmi oturduktan sonra ise yağın kendi direnci (viskoz sürtünme) hızla artar.
+\begin{equation}
+F_{\text{kararlı}}(v)=\underbrace{F_c+(F_s-F_c)\,e^{-(v/v_s)^\delta}}_{g(v)}+b\,v\label{eq:stribeck}
+\end{equation}
+\begin{center}\begin{tabular}{lll}\toprule
+Parametre & Anlam & Grafikte\\\midrule
+$F_s$ & çok yavaş kaymada kuvvet & eğrinin sol ucu\\
+$F_c$ & Coulomb sürtünmesi & düz kısmın sıfır hıza uzantısı\\
+$v_s$, $\delta$ & düşüşün hızı ve biçimi & çukurun yeri\\
+$b$ & viskoz katsayı & sağdaki eğim\\\bottomrule
+\end{tabular}\end{center}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{k_surtunme.png}
+\caption{Bulunan sürtünme yasası. (a) Stribeck eğrisi ve parçaları. (b) Yavaş bir gidiş-dönüşte kuvvet, konuma göre. (c) \SI{2}{Hz} sinüste kuvvet, hıza göre: filmli ve filmsiz.}\label{fig:ksurt}\end{figure}
+Bu silindirde iki yön aynı değildir: $-x$ yönünde sürtünme yaklaşık \SI{10}{N} büyüktür. Bu yüzden $F_c$, $F_s$, $v_s$ ve $b$ her yön için ayrıdır.
+
+\section{Ön kayma: kuvvet bir anda dönmez}
+\eqref{eq:stribeck}'e göre hız işaret değiştirdiği anda kuvvet $+35$'ten $-41$ newtona sıçramalıdır. Gerçekte önce conta esner; piston birkaç on mikrometre gider, kuvvet yavaş yavaş döner (Şekil~\ref{fig:ksurt}b).
+
+\textbf{LuGre} modeli~\cite{canudas} yüzeyi, kayan kıllar gibi düşünür. Kılların taşıdığı kuvvet $z$, alınan yol $s$ ile şöyle değişir:
+\begin{equation}
+\frac{dz}{ds}=k_0\left(1-\frac{z}{g}\right).\label{eq:lugre}
+\end{equation}
+Başta $z$ küçüktür, kuvvet $k_0$ eğimiyle bir yay gibi artar. $z$, $g$'ye yaklaştıkça artış durur: kıllar kaymaya başlamıştır. Geçiş için gereken yolun ölçüsü $g/k_0$'dır; $16/1{,}47\cdot10^6\approx\SI{11}{\micro\metre}$ ile $41/1{,}47\cdot10^6\approx\SI{28}{\micro\metre}$ arasındadır.
+
+\section{Yağ filmi: sürtünmenin belleği}
+Aynı hızda hızlanırken ve yavaşlarken sürtünme aynı değildir. Yavaşlarken film hâlâ kalındır, sürtünme küçük kalır (Şekil~\ref{fig:ksurt}c'de mavi eğrinin düz geçen kolu). Bunu, $g$'yi anlık hızla değil gecikmeli bir ``film hızı'' $v_f$ ile hesaplayarak modelleriz~\cite{yanada}:
+\begin{equation}
+\dot v_f=\frac{v-v_f}{\tau},\qquad \tau=\tau_\uparrow\ (\text{film oluşurken}),\quad\tau_\downarrow\ (\text{boşalırken}).\label{eq:film}
+\end{equation}
+Referans değerler $\tau_\uparrow=\SI{0.5}{ms}$, $\tau_\downarrow=\SI{50}{ms}$'dir: film hızla oluşur, yavaş boşalır.
+
+\section{Dört aday}
+Doğru yasa baştan bilinmez. Aynı veriyle dördü denenir:
+\begin{center}\begin{tabularx}{\textwidth}{clY}\toprule
+No & Yasa & İçindekiler\\\midrule
+1 & Statik Stribeck & Yalnız \eqref{eq:stribeck}. Belleği yok\\
+2 & LuGre & + ön kayma \eqref{eq:lugre}\\
+\textbf{3} & \textbf{Filmli LuGre} & + yağ filmi \eqref{eq:film}. \textbf{Seçilen}\\
+4 & Filmli elasto-plastik & Ön kaymanın başında tam esnek bir bölge daha~\cite{dupont}\\\bottomrule
+\end{tabularx}\end{center}
+\begin{nerede}\kod{ortak/surtunme_adim.m}. Dört yasa tek dosyadadır; \kod{yasa} girdisi seçer. Hem sürtünme aramasında hem kapalı çevrim benzetiminde aynı dosya kullanılır.\end{nerede}
+\begin{ozet}
+\item Sürtünme hıza, yöne, yöne \emph{yeni} girilip girilmediğine ve filmin geçmişine bağlıdır.
+\item Statik eğri yetmez; yön değişiminde yanılır.
+\end{ozet}
+\textbf{Sorular.} (1) Film ne kadar sürede neredeyse tamamen boşalır? (2) $k_0$ iki katına çıkarsa Şekil~\ref{fig:ksurt}b nasıl değişir?
+
+%=====================================================================
+\chapter{Denklemden koda: benzetim}\label{ch:sayisal}
+\section{İki saat}
+Denetleyici 1 ms'de bir, plant 0,1 ms'de bir ilerler. Kod bu yüzden iç içe iki döngüdür:
+\begin{kodb}
+for n = 1:N                  % her 1 ms: PI yeni komutu hesaplar, sonuç kaydedilir
+    for j = 1:na             % her 0,1 ms: plant bir adım ilerler
+        1) ölü zaman         komut Td kadar geciktirilir
+        2) makara dinamiği
+        3) etkin akım
+        4) valf debisi ve oda basınçları
+        5) sürtünme
+        6) hareket
+    end
+end
+\end{kodb}
+
+\section{Adım atmak}
+En yalın yöntem $y_{\text{yeni}}=y+h\,\dot y$'dir (açık Euler). Hızlı ya da sert denklemlerde küçük adım ister, yoksa sonuç patlar. Kod, gereken yerlerde daha sağlam yollar kullanır.
+
+\textbf{Sürgü: yarı örtük adım.} \eqref{eq:surgu}'de yeni hızı, yeni hızın kendisiyle hesaplayalım ($w=\dot i$):
+\[ w^+=w+h\left[\omega_v^2(i_{\text{hedef}}-i-h\,w^+)-2\zeta_v\omega_v w^+\right]\;\Rightarrow\; w^+=\frac{w+h\,\omega_v^2(i_{\text{hedef}}-i)}{1+2\zeta_v\omega_vh+h^2\omega_v^2}. \]
+Payda büyüdükçe adım kendiliğinden frenlenir. Koddaki satır tam olarak budur:
+\begin{kodb}
+makaraHiz = (makaraHiz + h*wv^2*(makaraHedef - makara)) / (1 + 2*zv*wv*h + h^2*wv^2);
+\end{kodb}
+
+\textbf{Sürtünme: kesin çözüm.} $k_0$ çok büyüktür. Ama bir adım boyunca $g$ sabit sayılırsa \eqref{eq:lugre} ve \eqref{eq:film} elle çözülür:
+\[ z^+=g+(z-g)\,e^{-k_0|v|h/g},\qquad v_f^+=v+(v_f-v)\,e^{-h/\tau}. \]
+Üstel çarpan 0 ile 1 arasında olduğundan $z$ hiçbir zaman $g$'nin öbür yanına atlamaz. Adım ne olursa olsun kararlıdır.
+
+\textbf{Basınç: ara adım.} Basınç en hızlı değişen durumlardan biridir; bu yüzden her 0,1 ms'lik adımda iki kez güncellenir.
+
+\section{Ölü zaman: dairesel bellek}
+Son 8 ms'nin komutları bir dizide tutulur. Dizi dolunca başa dönülür. $T_d$ adımın tam katı değilse iki komşu değer arasında ara değer alınır. Bu önemlidir: ara değer alınmasaydı $T_d$'yi küçük oynatmak sonucu hiç değiştirmez, arama $T_d$'nin türevini sıfır sanırdı.
+
+\section{Ölçüm zincirini taklit etmek}
+Basınç, 1 ms'lik aralığın ortasında (\kod{j == na/2}) saklanır ve bir sonraki örnekte yazılır; böylece \SI{0.5}{ms} geç kalır. Hız ise \kod{eksen_kos.m} içinde konumdan, denetleyicinin süzgeciyle hesaplanır. Bu iki iş \ref{sec:olcum}.\ kesimdeki kuralın kodudur.
+
+\section{Neden derlenmiş?}
+Arama, benzetimi binlerce kez koşar. \kod{derle.m} MATLAB kodunu C'ye çevirir ve yaklaşık 50 kat hızlandırır. Depodaki \kod{*.mexw64} dosyaları bunlardır.
+\begin{dikkat}\kod{eksen_sim.m}, \kod{surtunme_sim.m} ya da \kod{surtunme_adim.m} içinde bir \emph{hesabı} değiştirip \kod{ortak/derle.m}'yi koşmazsanız betikler sessizce \textbf{eski} modeli kullanır.\end{dikkat}
+\begin{ozet}
+\item Denetleyici 1 ms, plant 0,1 ms.
+\item Sert denklemler örtük ya da kesin çözümle ilerletilir.
+\item Hesap değişti mi? \kod{derle}.
+\end{ozet}
+\textbf{Sorular.} (1) Açık Euler ile $z$'yi ilerletseydik, $v=\SI{1}{m/s}$ ve $g=\SI{16}{N}$ için en büyük kararlı adım yaklaşık kaç $\mu$s olurdu? (İpucu: $\dot z=-(k_0|v|/g)\,z+\dots$ için $h<2g/(k_0|v|)$.)

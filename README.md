@@ -4,6 +4,7 @@ Bu depo, silindir + servo valf + kontrolcü modelindeki her sayının **hangi ö
 
 | Belge | Ne anlatır |
 |---|---|
+| [kitap/kitap.pdf](kitap/kitap.pdf) | **Açıklamalı kitap**: fiziği, yöntemi, kodu ve sınırları sıfırdan anlatır; örnek hesaplar, denemeler, sorular ve yanıtları |
 | Bu dosya | Nereden başlanır, her aşama ne yapar, sonuca nasıl bakılır |
 | [PARAMETRELER.md](PARAMETRELER.md) | Her parametre: değeri, birimi, betiği, verisi, güvenilirliği |
 | [TARIHCE.md](TARIHCE.md) | Son modele gelene kadar denenenler ve neden değiştikleri |
@@ -29,6 +30,7 @@ veri/kayitlar/     aynı kayıtlar, SI biriminde (29 dosya)
 4_nihai/           kontrolcü, nihai model, test verileriyle uyum, Simulink modeli
 ortak/             benzetim ve arama fonksiyonları (bütün aşamalar kullanır)
 sonuclar/          betiklerin çıktısı;  referans/ : makaledeki dondurulmuş değerler
+kitap/             açıklamalı kitap (LaTeX kaynağı, şekil betiği, PDF)
 tarihce/           ilk çalışmanın özgün betikleri ve ara sonuçları (arşiv, buradan çalışmaz)
 ```
 
