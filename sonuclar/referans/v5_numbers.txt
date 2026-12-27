@@ -1,0 +1,19 @@
+train        dx 17.3 fe 94.2 fx 99.9 dv 0.71 fv 97.8 dpL 0.23 fpL 83.9
+held         dx 38.2 fe 96.7 fx 99.8 dv 1.00 fv 98.6 dpL 0.22 fpL 82.6
+all12        dx 21.3 fe 94.3 fx 99.8 dv 0.89 fv 98.2 dpL 0.22 fpL 83.2
+steps40      dx 46.7 fe 99.0 fx 99.4 dv 5.98 fv 97.2 dpL 1.20 fpL 82.6
+steps80_160  dx 84.0 fe 99.4 fx 99.5 dv 5.83 fv 98.2 dpL 1.25 fpL 82.2
+full                   med12 21.3 0.89 0.22 | BB 50.5 1.71 0.28(mov) | steps80-160 84 5.8 1.25 | 10mm 23 6.3 0.85 | 2Hz 90 | R0f 193
+no large-opening       med12 20.4 0.88 0.22 | BB 49.3 1.68 0.28(mov) | steps80-160 327 15.7 1.53 | 10mm 39 8.5 0.97 | 2Hz 152 | R0f 407
+no null term           med12 72.5 2.11 0.29 | BB 144.8 4.52 0.49(mov) | steps80-160 72 5.8 1.18 | 10mm 24 6.6 0.86 | 2Hz 150 | R0f 202
+no valve lag/delay     med12 76.1 23.90 4.95 | BB 85.0 11.72 2.55(mov) | steps80-160 589 52.4 6.71 | 10mm 1275 553.9 114.45 | 2Hz 176 | R0f 713
+nominal dead vol       med12 21.6 0.95 0.23 | BB 52.2 2.10 0.33(mov) | steps80-160 92 17.5 3.86 | 10mm 66 26.5 5.29 | 2Hz 91 | R0f 201
+static friction        med12 28.9 4.22 0.74 | BB 52.9 7.45 1.46(mov) | steps80-160 83 5.8 1.44 | 10mm 23 6.1 0.84 | 2Hz 90 | R0f 193
+friction w/o fast data med12 21.2 1.08 0.26 | BB 50.4 2.46 0.44(mov) | steps80-160 66 5.0 1.63 | 10mm 22 5.8 0.79 | 2Hz 90 | R0f 189
+v4                     med12 15.4 0.63 0.19 | BB 31.9 1.40 0.27(mov) | steps80-160 217 23.4 3.37 | 10mm 78 26.3 3.99 | 2Hz 41 | R0f 150
+low step weight        med12 16.4 0.76 0.21 | BB 41.3 1.65 0.30(mov) | steps80-160 82 13.0 2.06 | 10mm 50 19.2 2.83 | 2Hz 65 | R0f 84
+CT 1.14e-12            med12 17.7 0.81 0.21 | BB 46.2 1.65 0.29(mov) | steps80-160 110 9.3 1.87 | 10mm 32 11.1 1.76 | 2Hz 83 | R0f 172
+Simulink dx smooth max 5.118 med 0.760 | steps max 61.931 med 41.037
+Simulink dpL smooth max 0.038 med 0.012 | steps max 0.397 med 0.254
+halving dx smooth max 2.287 med 0.340 | steps max 27.089 med 18.500
+halving dpL smooth max 0.014 med 0.005 | steps max 0.110 med 0.104

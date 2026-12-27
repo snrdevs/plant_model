@@ -1,0 +1,10 @@
+# 50 MB'tan büyük iki ham kayıt (SI birimine çevrilmişleri veri/kayitlar içinde var)
+veri/ham/20260107_tarama_R0.txt
+veri/ham/20260326_genisbant_BB.txt
+# MATLAB, Simulink ve Windows'un ürettiği dosyalar
+*.asv
+*.autosave
+*.slxc
+slprj/
+codegen/
+desktop.ini

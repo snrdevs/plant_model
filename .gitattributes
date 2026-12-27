@@ -1,0 +1,7 @@
+# Ham kayitlar ve ikili dosyalar bayt bayt korunur
+veri/ham/** -text
+*.mat binary
+*.slx binary
+*.mexw64 binary
+*.png binary
+*.pdf binary

@@ -1,0 +1,8 @@
+model,yavas_um,yavas_mmps,yavas_bar,buyukbas_um,buyukbas_mmps,buyukbas_bar,bas10_um,bas10_mmps,bas10_bar
+tam model,21.26,0.89,0.22,83.95,5.83,1.25,23.26,6.33,0.85
+büyük açıklık sapması yok,20.4,0.88,0.22,327.16,15.67,1.53,39.05,8.52,0.97
+sıfır civarı kazanç azalması yok,72.54,2.11,0.29,71.56,5.79,1.18,24.23,6.61,0.86
+valf gecikmesi yok,76.12,23.9,4.95,588.83,52.39,6.71,1274.88,553.92,114.45
+katalog ölü hacmi (15.3 cm3),21.63,0.95,0.23,91.97,17.51,3.86,66.09,26.55,5.29
+statik sürtünme,28.88,4.22,0.74,82.79,5.75,1.44,23.07,6.11,0.84
+piston sızıntısı 1.14e-12 (ilk deneme),17.72,0.81,0.21,110.14,9.3,1.87,32.3,11.05,1.76

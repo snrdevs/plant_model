@@ -1,0 +1,16 @@
+% E5  Validation, code verification and ablation of the final model (P_v5) including all step tests.
+addpath(pwd); L=load(fullfile(C.out,'P_v5.mat')); p5=L.p5; Lf=load(fullfile(C.out,'friction_v5.mat')); L4=load(fullfile(C.out,'P_v4.mat'));
+nm=[C.all(1:12) {'20260107','Road'}]; clear DD; for j=1:14, DD{j}=ax_rec(nm{j},310); end; DD=[DD st_rec('P') st_rec('PI')]; for j=1:27, nn{j}=DD{j}.name; end
+fid=fopen(fullfile(C.out,'v5_numbers.txt'),'w'); A=20.106; T=[];
+for j=1:27, D=DD{j}; R=ax_run(D,p5); w=R.m; if j==13, w=w&D.t>=160; end; mv=w&R.mv; f=@(y,s) 100*(1-norm(y(w)-s(w))/norm(y(w)-mean(y(w)))); e=D.xr-D.x; es=D.xr-R.x;
+ T=[T;1e6*rms(e(w)) 1e6*rms(es(w)) 1e6*rms(e(w)-es(w)) f(e,es) f(D.x,R.x) 1e3*rms(D.v(w)-R.v(w)) f(D.v,R.v) rms(D.F(w)-R.F(w))/A f(D.F,R.F) rms(D.F(mv)-R.F(mv))/A 1e3*max(abs(D.v(w))) 1e3*max(abs(R.v(w))) max(abs(D.F(w)))/A max(abs(R.F(w)))/A max(abs(D.u(w)))]; end %#ok<AGROW>
+V=array2table(round(T,3),'VariableNames',{'trk_m','trk_s','dx_um','fit_e','fit_x','dv','fit_v','dpL','fit_pL','dpL_mov','vpk_m','vpk_s','pLpk_m','pLpk_s','umax'},'RowNames',matlab.lang.makeUniqueStrings(nn)); disp(V); writetable(V,fullfile(C.out,'v5_validation.csv'),'WriteRowNames',true);
+g={1:7,8:12,1:12,15:18,19:26}; gn={'train','held','all12','steps40','steps80_160'}; for i=1:5, fprintf(fid,'%-12s dx %.1f fe %.1f fx %.1f dv %.2f fv %.1f dpL %.2f fpL %.1f\n',gn{i},median(T(g{i},3:9),1)); end
+B={'full',p5}; q=p5; q([30 32])=0; B(end+1,:)={'no large-opening',q}; q=p5; q(9)=1; B(end+1,:)={'no null term',q}; q=p5; q(5)=6000; q(7)=0; B(end+1,:)={'no valve lag/delay',q}; q=p5; q(12)=1.53e-5; B(end+1,:)={'nominal dead vol',q};
+ps=Lf.P{1}; q=p5; q(15:23)=ps(1:9); q(24)=3e7; q(25:26)=1e-5; B(end+1,:)={'static friction',q}; q=p5; q(15:26)=L4.p4(15:26); q(27)=L4.p4(27); B(end+1,:)={'friction w/o fast data',q}; B(end+1,:)={'v4',L4.p4}; Lw=load(fullfile(C.out,'P_v5_lowstepweight.mat')); B(end+1,:)={'low step weight',Lw.p5}; q=p5; q(13)=1.14e-12; B(end+1,:)={'CT 1.14e-12',q};
+for b=1:size(B,1), E=nan(27,3); for j=1:27, D=DD{j}; R=ax_run(D,B{b,2}); w=R.m; if j==13, w=w&D.t>=160; end; E(j,:)=[1e6*rms(R.x(w)-D.x(w)) 1e3*rms(R.v(w)-D.v(w)) rms(R.F(w)-D.F(w))/A]; if j==14, w=w&R.mv; E(j,3)=rms(R.F(w)-D.F(w))/A; end, end
+ fprintf(fid,'%-22s med12 %.1f %.2f %.2f | BB %.1f %.2f %.2f(mov) | steps80-160 %.0f %.1f %.2f | 10mm %.0f %.1f %.2f | 2Hz %.0f | R0f %.0f\n',B{b,1},median(E(1:12,:)),E(14,:),median(E(19:26,:)),E(27,:),E(12,1),E(13,1)); end
+codegen ax_sim20 -args {coder.typeof(0,[Inf 1]),coder.typeof(0,[Inf 1]),coder.typeof(0,[Inf 1]),zeros(1,34),zeros(1,3),zeros(1,5),coder.typeof(0,[Inf 1])} -o ax_sim20_mex -d C:\Users\snr\AppData\Local\Temp\claude\s\123080734272\scratchpad\cg20
+G=[]; for j=1:27, D=DD{j}; if j<15, D=ax_rec(nm{j},30); end; R=ax_run(D,p5); [x2,~,a2,b2]=ax_sim20_mex(D.xr,D.ps,D.pr,p5,D.c,D.s0,0); S=run_v5(D,p5); w=R.m; G(j,:)=[1e6*rms(S.x(w)-R.x(w)) rms(S.F(w)-R.F(w))/A 1e6*rms(x2(w)-R.x(w)) rms(2.0106e-4*(a2(w)-b2(w))-R.F(w))/A]; end
+writematrix(G,fullfile(C.out,'v5_code_check.csv')); lab={'Simulink dx','Simulink dpL','halving dx','halving dpL'}; for i=1:4, fprintf(fid,'%s smooth max %.3f med %.3f | steps max %.3f med %.3f\n',lab{i},max(G(1:14,i)),median(G(1:14,i)),max(G(15:27,i)),median(G(15:27,i))); end
+fclose(fid); type(fullfile(C.out,'v5_numbers.txt')); disp(round(G,2));

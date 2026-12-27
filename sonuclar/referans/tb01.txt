@@ -1,0 +1,25 @@
+cost 8.5997
+K      3.311e-06 [3.298e-06 3.339e-06] duyarlilik 79  en guclu iliski a2 -0.85
+xS     0.0003038 [0.0002951 0.0003144] duyarlilik 17.3  en guclu iliski xR 0.99
+xR     0.0004626 [0.00045 0.0004791] duyarlilik 19.2  en guclu iliski xS 0.99
+k      0.3995 [0.3389 0.5546] duyarlilik 1.4  en guclu iliski g0 -0.91
+wv     1537 [1475 1584] duyarlilik 6.85  en guclu iliski Td 0.96
+Td     0.001071 [0.001001 0.001099] duyarlilik 6.98  en guclu iliski wv 0.96
+i1     0.005597 [0.005476 0.005807] duyarlilik 6.11  en guclu iliski n 0.21
+g0     0.7342 [0.6858 0.7628] duyarlilik 7.09  en guclu iliski k -0.91
+ic     0.002303 [0.002133 0.002514] duyarlilik 1.79  en guclu iliski n 0.86
+n      1.089 [0.9626 1.268] duyarlilik 1.47  en guclu iliski ic 0.86
+Vd     4.961e-05 [4.874e-05 4.99e-05] duyarlilik 9.35  en guclu iliski Td -0.26
+CT     1.75e-13 [9.835e-14 2.195e-13] duyarlilik 0.224  en guclu iliski wv 0.48
+a1     0.000534 [0.0004693 0.0006064] duyarlilik 1.75  en guclu iliski K -0.84
+w1     0.0004478 [0.0003267 0.0004909] duyarlilik 0.78  en guclu iliski a1 0.75
+a2     0.0006806 [0.0004661 0.000791] duyarlilik 1.51  en guclu iliski K -0.85
+i2     0.009545 [0.009186 0.01084] duyarlilik 1.47  en guclu iliski w2 0.32
+w2     0.00199 [0.001814 0.002108] duyarlilik 0.664  en guclu iliski i2 0.32
+xS-xR 0.99
+wv-Td 0.96
+k-g0 -0.91
+g0-ic 0.85
+ic-n 0.86
+K-a1 -0.84
+K-a2 -0.85

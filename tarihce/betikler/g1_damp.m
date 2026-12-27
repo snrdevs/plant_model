@@ -1,0 +1,12 @@
+% G1  Where does the excess damping at 95 Hz come from?  Sensitivity of the step response, then a fit on steps alone.
+L=load(fullfile(C.out,'P_v5.mat')); p5=L.p5; pn=L.pn; z=[st_rec('P') st_rec('PI')]; W={z{13},z{1},z{10}};
+pk=@(R,D) ringm(R,D); fprintf('measured  '); for j=1:3, D=W{j}; fprintf('| %s ',sprintf('%6.1f',ringm(D.F/20.106))); end; fprintf('\n');
+B={'p5',p5}; q=p5; q(4)=1.27; B(end+1,:)={'k 1.27',q}; q=p5; q(4)=5; B(end+1,:)={'k 5',q}; q=p5; q(13)=0; B(end+1,:)={'CT 0',q}; q=p5; q(21:22)=0; B(end+1,:)={'b 0',q}; q=p5; q(9)=1; B(end+1,:)={'g0 1',q}; q=p5; q(9)=.3; B(end+1,:)={'g0 .3',q};
+q=p5; q(7)=2.3e-3; q(5)=6000; B(end+1,:)={'fast valve+delay',q}; q=p5; q(7)=1.7e-3; q(5)=2500; B(end+1,:)={'mid valve+delay',q}; q=p5; q(6)=.6; B(end+1,:)={'zv .6',q}; q=p5; q(2:3)=q(2:3)/3; B(end+1,:)={'x0/3',q}; q=p5; q(12)=1.5e-5; B(end+1,:)={'Vd nominal',q};
+for b=1:size(B,1), fprintf('%-17s',B{b,1}); for j=1:3, R=ax_run(W{j},B{b,2}); fprintf('| %s  e%.2f ',sprintf('%6.1f',ringm(R.F/20.106)),R.epL); end; fprintf('\n'); end
+% open loop: the logged command drives the model (no controller in between)
+fprintf('driven by the logged command: '); for j=1:3, D=W{j}; [~,~,a,b]=ax_sim_mex(D.xr,D.ps,D.pr,p5,D.c,D.s0,D.u); F=(a-b)/1e5; fprintf('| %s  e%.2f ',sprintf('%6.1f',ringm(F)),rms(F-D.F/20.106)); end; fprintf('\n');
+sc=[3.34e-6 .5e-3 .5e-3 1 1445 1 1e-3 6e-3 .3 1e-3 1 6e-5 1e-12 4 20 30 60 67 .01 .01 20 20 1 3e6 3e-3 .06 .3 100 10 5e-4 1e-4 5e-4 7e-3 2e-3];
+lb=[2.4e-6 .02e-3 .02e-3 0 300 .3 0 2e-3 0 1e-4 .4 5e-6 0 4 zeros(1,14) 1 0 3e-5 -2e-3 3e-3 4e-4]; lb(27)=-1; ub=[4.4e-6 2e-3 2e-3 200 9000 3 5.5e-3 2e-2 1.5 5e-3 4 1.6e-4 5e-12 5.2 ones(1,14)*1e9 60 1.5e-3 1.5e-3 2e-3 1.4e-2 5e-3];
+for st=1:2, y=p5; if st==2, y(5:7)=[4000 1 2e-3]; end; TR=z([1:4 13]); [y,f]=ax_fit(y,[1:7 9:14 21 22],sc,lb,ub,TR,30); fprintf('steps only, start %d cost %.3f\n',st,f); fprintf('%s=%.4g ',string([pn;num2cell(y)])); fprintf('\n'); for j=1:3, R=ax_run(W{j},y); fprintf('| %s  e%.2f v%.1f ',sprintf('%6.1f',ringm(R.F/20.106)),R.epL,R.ev); end; for j=[1 4 7 11 12], R=ax_run(ax_rec(C.all{j},30),y); fprintf('%.0f/%.2f ',R.ex,R.epL); end; fprintf('\n'); end
+function m=ringm(F), F=F-mean(F(end-300:end)); if abs(min(F(20:30)))>max(F(20:30)), F=-F; end; [a,i]=max(F(20:32)); i=i+19; m=a; s=-1; for k=1:4, w=i+3:min(i+8,numel(F)); [q,c]=max(s*F(w)); m=[m s*q]; i=w(1)+c-1; s=-s; end, end %#ok<AGROW>
