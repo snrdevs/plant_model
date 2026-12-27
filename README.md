@@ -28,6 +28,7 @@ veri/kayitlar/     aynı kayıtlar, SI biriminde (29 dosya)
 2_surtunme/        sürtünme modelinin ve kütlenin tanımlanması
 3_plant/           valf + yağ parametrelerinin kapalı çevrimde tanımlanması
 4_nihai/           kontrolcü, nihai model, test verileriyle uyum, Simulink modeli
+5_mrac_aktarim/    başka projeye taşınacak bağımsız Simulink modeli ve tek parametre betiği
 ortak/             benzetim ve arama fonksiyonları (bütün aşamalar kullanır)
 sonuclar/          betiklerin çıktısı;  referans/ : makaledeki dondurulmuş değerler
 kitap/             açıklamalı kitap (LaTeX kaynağı, şekil betiği, PDF)
